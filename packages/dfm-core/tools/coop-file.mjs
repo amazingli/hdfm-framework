@@ -11,7 +11,7 @@
 //   CF7 the engine must accept the file, or nothing is written.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { deriveSpine, toLandscapePackage, validateInput, checkConnectivitySync } from '../../../packages/dfm-core/src/index.mjs';
+import { deriveSpine, toLandscapePackage, validateInput, checkConnectivitySync } from '../src/index.mjs';
 
 export const MAX_BYTES = 190_000; // VergeCommon takes 200 KB of layers; leave room for the IDs it adds.
 export const HEART_MAX_M = 400;

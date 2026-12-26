@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MAX_BYTES, PARAMS, clipLine, coopFile } from '../tools/coop-file.mjs';
-import { fromLandscapePackage, checkConnectivitySync } from '../../../packages/dfm-core/src/index.mjs';
+import { fromLandscapePackage, checkConnectivitySync } from '../src/index.mjs';
 
 const M = 111_320, at = (x, y) => [x / M, y / M];
 const line = (points, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: points.map((p) => at(...p)) } });
