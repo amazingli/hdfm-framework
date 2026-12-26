@@ -85,6 +85,98 @@ scripts: /js/globe.js /js/zoom.js /js/tour.js
 <p class="offer-actions"><a class="button primary" href="/mapping/">See the mapping service</a> <a class="button" href="/unbroken/#pilot">Offer a woodlot for the first season</a></p>
 </section>
 
+<section id="ground">
+<p class="eyebrow">Zoom in on that valley</p>
+<h2>From one streamside to the whole network</h2>
+<p class="lede">The map above is the large view. Here is the same design from the ground up.</p>
+
+<div class="ground-step wide">
+<div class="ground-words">
+<p class="chip live">The smallest piece</p>
+<h3>One streamside</h3>
+<p>On a headwater brook the corridor is 115 metres across and is never cut. The stands beside it are worked as before.</p>
+</div>
+<figure class="ground-figure">
+<div class="wide-scroll" role="region" aria-label="Side view across a stream corridor" tabindex="0"><img src="/img/mad-river-section.png" width="2628" height="513" loading="lazy" alt="A drawn side view across a stream corridor, to scale. From the left: young growth on ground cut about ten years ago, a working stand about 55 years old, a band of very large old trees 115 metres across with a stream at its centre, and a working stand about 30 years old. Two small figures of people give the scale."></div>
+<figcaption><span class="narrow-only">Swipe sideways to walk across. </span>To scale. Stand ages and tree sizes are drawn by rule, not measured.</figcaption>
+</figure>
+</div>
+
+<div class="ground-step">
+<div class="ground-words">
+<p class="chip live">One owner</p>
+<h3>One woodlot, through a rotation</h3>
+<p>The stands either side are harvested 30 years apart and grow back. The corridor only gets older. On 100 hectares with a quarter kept and a 60-year rotation, 75 hectares stay in production and about 1.25 hectares are harvested each year.</p>
+<p class="small">Example figures; <a href="/why/#rotation">set your own</a>. Whether a retained corridor changes the growth of the stands beside it has not been measured.</p>
+</div>
+<figure class="ground-figure">
+<img src="/img/mad-river-rotation.jpg" width="1600" height="1258" loading="lazy" alt="Four drawn side views of the same ground at years 0, 20, 40 and 60. In the middle of each is a band of very large old trees 115 metres across on a stream, the same in every view. To its left, stand A is freshly harvested with a stack of logs, then regrows to a mature stand, and is harvested again at year 60. To its right, stand B is 30 years old, then nearly ready, then young growth after its own harvest, then 30 years old again.">
+<figcaption>Years 0, 20, 40 and 60. Ages are drawn by rule, and no shelter effect is drawn.</figcaption>
+</figure>
+</div>
+
+<div class="ground-step">
+<div class="ground-words">
+<p class="chip planned">Over centuries</p>
+<h3>The forest the corridor grows into</h3>
+<p>Left alone, the corridor becomes old forest again, though not the forest of 1800: the climate has moved, and so has the mix of trees.</p>
+<p class="small">The first two states are measured; the last is one scenario, not a forecast. <a href="/designs/mad-river/">Sources.</a></p>
+</div>
+<figure class="ground-figure">
+<img src="/img/mad-river-forest.png" width="1747" height="856" loading="lazy" alt="Three drawn side views of the same streamside. Before 1800: very large beech, spruce and hemlock with dead trees and fallen logs. Today: even-sized maples and birches. After 2150: large maples and beech with oaks, some white pine and fewer hemlock and spruce, with dead trees and logs. Under each, bars give the share of trees by kind.">
+<figcaption>Before 1800, today, and after 2150, with the share of trees by kind.</figcaption>
+</figure>
+</div>
+
+<div class="ground-step">
+<div class="ground-words">
+<p class="chip live">The design rule</p>
+<h3>How the network is laid out</h3>
+<p>Corridors follow the water: they branch as streams do and widen as streams join. Short links cross the divides, so one break does not cut a branch off.</p>
+<ol class="layout-key">
+<li><strong>Headwater brooks:</strong> a corridor 115 m across.</li>
+<li><strong>Second-order streams:</strong> 140 m.</li>
+<li><strong>Third and fourth order:</strong> 180 m.</li>
+<li><strong>Fifth order and larger:</strong> 220 m.</li>
+<li><strong>Links between branches:</strong> 115 m, a second way round.</li>
+<li><strong>Road crossings:</strong> the breaks to mend first.</li>
+<li><strong>Forest blocks:</strong> the cores the corridors join.</li>
+</ol>
+<p class="small">Standard widths for temperate forest, <a href="https://github.com/jdhart81/hdfm-framework/blob/main/docs/CORRIDOR_WIDTHS.md">version 1</a>: a floor drawn from published guidance, not tuned to any one valley. <a href="/landscape/">How a landscape is planned.</a></p>
+</div>
+<figure class="ground-figure">
+<svg class="layout-svg" viewBox="0 0 480 372" role="img" aria-labelledby="layout-title layout-desc">
+<title id="layout-title">How the corridor network is laid out</title>
+<desc id="layout-desc">A diagram of a branching stream network. Green corridors follow every stream and widen as streams join, from narrow bands on eight headwater brooks to a wide band on the main river. Two dashed gold links join neighbouring headwaters across the divides. A grey road crosses two corridors, with a marked break at each crossing. Two pale forest blocks sit at the head of the network. Numbers one to seven match the list beside the diagram.</desc>
+<rect class="lay-ground" x="0" y="0" width="480" height="372"/>
+<ellipse class="lay-core" cx="78" cy="46" rx="62" ry="34"/>
+<ellipse class="lay-core" cx="418" cy="62" rx="56" ry="36"/>
+<g class="lay-band">
+<path class="w1" d="M90 110 L50 50 M90 110 L110 40 M180 100 L170 35 M180 100 L215 50 M300 110 L280 45 M300 110 L325 40 M400 120 L390 50 M400 120 L445 70"/>
+<path class="w2" d="M150 180 L90 110 M150 180 L180 100 M330 190 L300 110 M330 190 L400 120"/>
+<path class="w3" d="M240 255 L150 180 M240 255 L330 190"/>
+<path class="w4" d="M240 255 L240 372"/>
+</g>
+<path class="lay-road" d="M0 212 C120 236 330 214 480 246"/>
+<path class="lay-break" d="M172 216 L198 238 M300 204 L318 232"/>
+<path class="lay-link" d="M110 40 Q140 22 170 35 M215 50 Q248 30 280 45"/>
+<path class="lay-stream" d="M90 110 L50 50 M90 110 L110 40 M180 100 L170 35 M180 100 L215 50 M300 110 L280 45 M300 110 L325 40 M400 120 L390 50 M400 120 L445 70 M150 180 L90 110 M150 180 L180 100 M330 190 L300 110 M330 190 L400 120 M240 255 L150 180 M240 255 L330 190 M240 255 L240 372"/>
+<g class="lay-num">
+<circle cx="36" cy="78" r="13"/><text x="36" y="84">1</text>
+<circle cx="98" cy="150" r="13"/><text x="98" y="156">2</text>
+<circle cx="296" cy="244" r="13"/><text x="296" y="250">3</text>
+<circle cx="272" cy="330" r="13"/><text x="272" y="336">4</text>
+<circle cx="248" cy="18" r="13"/><text x="248" y="24">5</text>
+<circle cx="212" cy="262" r="13"/><text x="212" y="268">6</text>
+<circle cx="440" cy="26" r="13"/><text x="440" y="32">7</text>
+</g>
+</svg>
+<figcaption>A diagram, not a map: widths are to one scale, the streams are invented.</figcaption>
+</figure>
+</div>
+<p class="small">The drawings are from the <a href="/designs/mad-river/">Mad River design</a>. A design shows connection on a map; it is not evidence that any species moves along these lines.</p>
+</section>
+
 <section id="scales">
 <p class="eyebrow">From the micro to the macro</p>
 <h2>One tree, one woodlot, one watershed, and on up</h2>

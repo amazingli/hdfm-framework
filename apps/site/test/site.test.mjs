@@ -1291,13 +1291,14 @@ test('UX review, 24 December 2026: the home page shows the real valley early, an
   assert.ok(html['landscape/index.html'].includes('href="/mapping/">See a real landscape mapped</a>'));
 });
 
-test('the home page is about the mission: whole landscapes first, nine sections, the harvest check as how a plan is kept', () => {
+test('the home page is about the mission: whole landscapes first, ten sections, the harvest check as how a plan is kept', () => {
   const h = html['index.html'];
   // Owner decision, 24 December 2026: be clear about the mission. The home page tells one story.
   assert.match(h, /<p class="eyebrow mission">Our mission: reconnect the world's old growth, in every biome, one landscape at a time<\/p>\n<h1>Keep the woods working\./);
   const main = h.slice(h.indexOf('<main'), h.indexOf('</main>'));
   const ids = [...main.matchAll(/<section[^>]*?(?:id="([\w-]+)"|aria-label="([^"]+)")[^>]*>/g)].map(m => m[1] ?? m[2]);
-  assert.deepEqual(ids, ['top', 'new-here', 'valley', 'offer', 'scales', 'case', 'The method in three numbers', 'ecosystem', 'limits', 'start']);
+  // Owner request, 26 December 2026: the working-woodlot drawings and the micro-to-macro story on the home page (#ground).
+  assert.deepEqual(ids, ['top', 'new-here', 'valley', 'offer', 'ground', 'scales', 'case', 'The method in three numbers', 'ecosystem', 'limits', 'start']);
   for (const gone of ['studio-teaser', 'spine', 'check', 'use', 'who', 'research', 'everywhere']) assert.ok(!main.includes(`<section id="${gone}"`), gone);
   // what moved is still on the site, where a reader looking for detail goes
   for (const id of ['check', 'use', 'research']) assert.match(html['method/index.html'], new RegExp(`<section id="${id}">`), id);
@@ -1307,9 +1308,10 @@ test('the home page is about the mission: whole landscapes first, nine sections,
   const part = h.slice(h.indexOf('<section id="ecosystem">'), h.indexOf('</section>', h.indexOf('<section id="ecosystem">')));
   assert.deepEqual([...part.matchAll(/<span class="flow-step">([^<]+)<\/span>/g)].map(m => m[1]), ['Learn', 'Map', 'Act', 'Keep it']);
   for (const href of ['/system/', '/landscape/', '/studio/', '/mapping/', 'https://vergecommon.com/woodland/', '/method/#check', '/method/#how', '/data-format/']) assert.ok(part.includes(`href="${href}"`), href);
-  // shorter than it was: under 1,900 words of text (it was about 2,600)
+  // shorter than it was (about 2,600 words). The limit was 1,900; the ground-up section of 26 December 2026,
+  // which is mostly drawings, raised it to 2,200.
   const words = main.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-  assert.ok(words < 1900, `${words} words`);
+  assert.ok(words < 2200, `${words} words`);
   assert.match(h, /the check measures structure, not movement/);
 });
 
@@ -1656,4 +1658,34 @@ test('LI8: the page says what closes the gap, names the biodiversity score, and 
   assert.throws(() => checkIncome(noTarget), /needs a premium target|prints the premium target/);
   // the prairie design has no bridge and is not given one
   assert.doesNotMatch(html['designs/flint-hills/index.html'], /closing-the-gap/);
+});
+
+test('the home page tells the design from the ground up: streamside, woodlot, forest and the layout rule, each within what is known', () => {
+  const h = html['index.html'];
+  const g = h.slice(h.indexOf('<section id="ground">'), h.indexOf('<section id="scales">'));
+  assert.deepEqual([...g.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['One streamside', 'One woodlot, through a rotation', 'The forest the corridor grows into', 'How the network is laid out']);
+  // the three drawings are the Mad River design's own, each with a full description and its size
+  for (const [file, w, hgt] of [['mad-river-section.png', 2628, 513], ['mad-river-rotation.jpg', 1600, 1258], ['mad-river-forest.png', 1747, 856]])
+    assert.match(g, new RegExp(`<img src="/img/${file.replace('.', '\\.')}" width="${w}" height="${hgt}" loading="lazy" alt="[^"]{150,}">`), file);
+  // the wide side view scrolls inside its own frame and can be reached by keyboard
+  assert.match(g, /<div class="wide-scroll" role="region" aria-label="[^"]+" tabindex="0"><img src="\/img\/mad-river-section\.png"/);
+  // the diagram: described for a reader who cannot see it, keyed one to seven, and called a diagram
+  assert.match(g, /<svg class="layout-svg" viewBox="0 0 480 372" role="img" aria-labelledby="layout-title layout-desc">/);
+  assert.match(g, /<desc id="layout-desc">[^<]{300,}<\/desc>/);
+  assert.equal((g.match(/<ol class="layout-key">([\s\S]*?)<\/ol>/)[1].match(/<li>/g) ?? []).length, 7);
+  assert.deepEqual([...g.slice(g.indexOf('<g class="lay-num">')).matchAll(/<text[^>]*>(\d)<\/text>/g)].map(m => m[1]), ['1', '2', '3', '4', '5', '6', '7']);
+  assert.match(g, /A diagram, not a map: widths are to one scale, the streams are invented\./);
+  assert.doesNotMatch(g, /style=/, 'no inline style: the page policy would drop it');
+  // the widths are the standard, version 1, and the same on the design page
+  assert.match(g, /a corridor 115 m across\.<\/li>\n<li><strong>Second-order streams:<\/strong> 140 m\.<\/li>\n<li><strong>Third and fourth order:<\/strong> 180 m\.<\/li>\n<li><strong>Fifth order and larger:<\/strong> 220 m\./);
+  assert.match(g, /a floor drawn from published guidance, not tuned to any one valley/);
+  // what is drawn by rule, what is a scenario and what is unmeasured are all said beside the drawings
+  assert.match(g, /Stand ages and tree sizes are drawn by rule, not measured\./);
+  assert.match(g, /<span class="narrow-only">Swipe sideways to walk across\. <\/span>/, 'a phone reader is told the side view scrolls');
+  assert.match(g, /no shelter effect is drawn/);
+  assert.match(g, /Whether a retained corridor changes the growth of the stands beside it has not been measured\./);
+  assert.match(g, /The first two states are measured; the last is one scenario, not a forecast\./);
+  assert.match(g, /it is not evidence that any species moves along these lines/);
+  // the example arithmetic matches the design page: a quarter kept, 60 years, 100 hectares
+  assert.match(g, /75 hectares stay in production and about 1\.25 hectares are harvested each year/);
 });

@@ -889,3 +889,31 @@ select{width:100%;padding:.4rem;margin-top:.3rem;border:1px solid var(--rule);ba
 .forest-table td.note{text-align:left;font-size:.85rem;max-width:26rem}
 .forest-table.words td{text-align:left;vertical-align:top;font-variant-numeric:normal}.forest-table.words th[scope=row]{vertical-align:top;white-space:nowrap}.forest-table.words thead th{text-align:left}.forest-table.words{min-width:36rem}
 .forest-table.words.wrap th[scope=row]{white-space:normal;min-width:11rem;max-width:22rem}.forest-table.words.wrap{min-width:32rem}
+
+/* Home page: the design from the ground up (one streamside, one woodlot, the forest, the layout rule). */
+.ground-step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(1.25rem,3vw,3rem);align-items:start;padding:clamp(1.5rem,3vw,2.5rem) 0;border-top:1px solid var(--rule)}
+.ground-step:first-of-type{margin-top:1.5rem}
+.ground-words h3{margin:.4rem 0 .5rem}
+.ground-figure{margin:0;min-width:0}
+.ground-figure img,.layout-svg{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+.ground-figure figcaption{font-size:.9rem;color:var(--muted);margin-top:.4rem}
+.wide-scroll{overflow-x:auto}
+.wide-scroll:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wide-scroll img{min-width:56rem}
+.layout-key{margin:.8rem 0;padding-left:1.4rem}
+.layout-key li{margin:.15rem 0}
+.lay-ground{fill:#f4f6ee}
+.lay-core{fill:#dfe8cf;stroke:#b7c79d;stroke-width:1}
+.lay-band path{fill:none;stroke:#5e8a48;stroke-opacity:.6;stroke-linecap:round}
+.lay-band .w1{stroke-width:11.5}.lay-band .w2{stroke-width:14}.lay-band .w3{stroke-width:18}.lay-band .w4{stroke-width:22}
+.lay-stream{fill:none;stroke:var(--stream);stroke-width:1.6;stroke-linecap:round}
+.lay-road{fill:none;stroke:#8a8f8a;stroke-width:3}
+.lay-break{fill:none;stroke:var(--flag);stroke-width:3.5;stroke-linecap:round}
+.lay-link{fill:none;stroke:#b8860b;stroke-width:5;stroke-dasharray:7 5;stroke-linecap:round}
+.lay-num circle{fill:var(--hemlock)}
+.lay-num text{fill:#fff;font-family:var(--display);font-weight:700;font-size:17px;text-anchor:middle}
+.ground-step.wide{grid-template-columns:1fr;gap:1rem}
+.ground-step.wide .ground-words{max-width:44rem}
+@media (max-width:860px){.ground-step{grid-template-columns:1fr}}
+.narrow-only{display:none}
+@media (max-width:860px){.narrow-only{display:inline}}
