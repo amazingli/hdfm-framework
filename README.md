@@ -4,7 +4,7 @@
 
 [![DFM checks](https://github.com/jdhart81/hdfm-framework/actions/workflows/dfm-checks.yml/badge.svg)](https://github.com/jdhart81/hdfm-framework/actions/workflows/dfm-checks.yml) [![npm](https://img.shields.io/npm/v/@viridisconservation/dfm-mcp?label=dfm-mcp)](https://www.npmjs.com/package/@viridisconservation/dfm-mcp) [![Dendritic Forest Management MCP server on Glama](https://glama.ai/mcp/servers/jdhart81/hdfm-framework/badges/score.svg)](https://glama.ai/mcp/servers/jdhart81/hdfm-framework)
 
-**Part of [Viridis Conservation](https://viridisconservation.com).** Read the research findings at [viridisconservation.com/findings](https://viridisconservation.com/findings).
+**Part of [Viridis Conservation](https://viridisconservation.com).** Read the research findings at [viridisconservation.com/findings](https://viridisconservation.com/findings). Viridis's [paid services](https://viridisconservation.com/services) are separate from this open project.
 
 **Open-source landscape planning, beginning with existing roads and waterways.**
 
