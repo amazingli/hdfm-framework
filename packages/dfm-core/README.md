@@ -317,13 +317,3 @@ npm test
 ```
 
 Tests use fictional fixtures placed at the equator (`test/origin.test.mjs` adds a two-reserve corridor for stand origin, native share and native planting): a woodlot (`fixtures/woodlot.mjs`), a watershed (`fixtures/watershed.mjs`, the illustration on dendriticforest.com, at 5 m per drawing unit) and a flat prairie (`fixtures/prairie.mjs`: a creek, a railroad right-of-way, a moraine, a chain of wet-meadow stepping stones and an exit north). Each test names the DFM Build Spec invariant it checks. Soundness tests compare every "robust" claim with an independent exact check at sampled disturbance positions, with and without stepping stones. Turf.js computes buffers in a local azimuthal projection around each feature, which is accurate for woodlot and watershed-scale extents (a few kilometers); larger landscapes need a projected-CRS engine.
-
-## A co-op's piece of a landscape design
-
-A watershed design is larger than one VergeCommon co-op may store (200 KB). `tools/coop-file.mjs` cuts one neighborhood from the public layers behind a design and writes a Landscape Package that VergeCommon imports as it is:
-
-```sh
-node tools/coop-file.mjs <folder with streams, blocks and barriers .geojson> <west,south,east,north> out.json "Name"
-```
-
-It keeps the largest streams that fit, draws the corridors with the engine at the stated widths, and marks every road crossing as assumed until someone has looked. The rules are CF1 to CF7 at the top of the file, tested in `test/coop-file.test.mjs`. A box needs at least two forest blocks with a stream through them; many boxes on a valley floor come back with no joined blocks, because roads beside the river leave the corridor too narrow. That is a finding about the ground, not an error.
