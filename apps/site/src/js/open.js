@@ -4,6 +4,7 @@
 // a network request, and the site's Content-Security-Policy would refuse one.
 import {extentOf, projector, pathOf, areaM2, labelPoint} from './map-fit.js';
 import {PARCEL_CHOICES, MAX_BYTES, SKETCH_KINDS, MAX_SKETCHES, MAX_CORNERS, MAX_LOOPS, ringProblem, ELEVATION_DEFAULTS} from './own-engine.js';
+import {listenForFile} from './file-arrival.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
@@ -67,7 +68,9 @@ function reElevate() { if (!file?.elevation || !source) return; keepAdded = plan
 async function openFile(f) {
   if (!f) return;
   if (f.size > MAX_BYTES) { fail(`That file is ${Math.round(f.size / 1e5) / 10} MB. This page reads packages up to ${MAX_BYTES / 1e6} MB.`); return; }
-  const text = await f.text();
+  openText(await f.text());
+}
+function openText(text) {
   // An Esri ASCII grid starts with its column count; anything else is read as a Landscape Package.
   if (/^\s*ncols\s/i.test(text)) { elev = {...ELEVATION_DEFAULTS}; load({type: 'own-elevation', text, options: {...elev}}); } else load({text});
 }
@@ -514,6 +517,16 @@ function buildInvite() {
     add('p', `Drawn from the corridor check on ${file.name}; engine ${got.check.receipt.engine}, input ${String(got.check.receipt.inputChecksum ?? '').slice(0, 19)}…. A structural map, not a survey and not an offer.`, 'mono');
   });
 }
+
+// ---- A file handed over by the window or app that opened this page (file-arrival.js) ----
+let arrived = null;
+function showArrival(note, choice) { $('o-arrival-note').textContent = note; $('o-arrival-choice').hidden = !choice; $('o-arrival').hidden = false; $('o-arrival').scrollIntoView({block: 'center'}); }
+listenForFile({maxBytes: MAX_BYTES, onFile: f => {
+  arrived = f.problem ? null : f;
+  showArrival(f.problem ?? `${f.name} arrived from ${f.from}. Open it? It stays on this device.`, !f.problem);
+}});
+$('o-arrival-open').addEventListener('click', () => { if (!arrived) return; const {name, text} = arrived; arrived = null; $('o-file').value = ''; showArrival(`${name} was opened.`, false); openText(text); });
+$('o-arrival-leave').addEventListener('click', () => { arrived = null; $('o-arrival').hidden = true; });
 
 // ---- Controls ----
 $('o-file').addEventListener('change', e => openFile(e.target.files?.[0]));

@@ -22,9 +22,16 @@ scripts: /js/open.js
 
 <div class="studio-controls">
 <h2 class="panel-title">1. Open a file</h2>
+<div class="arrival" id="o-arrival" role="status" hidden>
+<p id="o-arrival-note"></p>
+<div class="presets" id="o-arrival-choice">
+<button type="button" id="o-arrival-open">Open it</button>
+<button type="button" id="o-arrival-leave">No, leave it</button>
+</div>
+</div>
 <label for="o-file">A Landscape Package (.json), or an elevation grid (.asc)</label>
 <input type="file" id="o-file" accept=".json,.geojson,.asc,.txt,application/json,application/geo+json,text/plain">
-<p class="hint">Or drop the file on the map. Packages from the mapping workspace, VergeCommon and the agent server open as they are. With nothing mapped yet, open an elevation grid (Esri ASCII, in WGS84 degrees) and the engine finds the streams, ridges and saddles itself.</p>
+<p class="hint">Or drop the file on the map. A field app or site that opened this page can also hand it a file directly; you are asked before it opens. Packages from the mapping workspace, VergeCommon and the agent server open as they are. With nothing mapped yet, open an elevation grid (Esri ASCII, in WGS84 degrees) and the engine finds the streams, ridges and saddles itself.</p>
 <p class="hint" id="o-examples-label">No file to hand? Open a fictional one, on any kind of ground:</p>
 <div class="presets" id="o-examples" aria-labelledby="o-examples-label"></div>
 <dl class="file-facts" id="o-facts" hidden></dl>

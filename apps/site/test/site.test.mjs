@@ -828,13 +828,13 @@ test('Open your own landscape reads a package, applies the page\'s choices and r
   assert.match(h, /Roads, water and ownership still come from a file: this page shows no aerial imagery and does not draw them/);
   assert.match(h, /A sketch is as accurate as your hand on this map\. It is marked as sketched in the package, and is no substitute for a surveyed boundary/);
   assert.match(h, /It does not establish that wildlife moves through them, that genes flow, that a stand is old growth, or that a plan meets any regulation/);
-  for (const id of ['open-app', 'o-file', 'o-examples', 'o-facts', 'o-plan', 'o-draft', 'o-draft-row', 'o-draft-hint', 'o-units', 'o-units-box', 'o-parcels', 'o-parcels-box', 'o-drop', 'o-svg', 'o-caption',
+  for (const id of ['open-app', 'o-arrival', 'o-arrival-note', 'o-arrival-choice', 'o-arrival-open', 'o-arrival-leave', 'o-file', 'o-examples', 'o-facts', 'o-plan', 'o-draft', 'o-draft-row', 'o-draft-hint', 'o-units', 'o-units-box', 'o-parcels', 'o-parcels-box', 'o-drop', 'o-svg', 'o-caption',
     'o-status', 'o-status-word', 'o-status-note', 'o-stage', 'o-reasons', 'o-warnings', 'o-warnings-box', 'o-results', 'o-links', 'o-links-note', 'o-area', 'o-area-note', 'o-timeline', 'o-engine', 'o-checksum',
     'o-download', 'o-download-result', 'o-print', 'o-receipt', 'o-receipt-list', 'o-sketch-box', 'o-sketch-harvest', 'o-sketch-light', 'o-sketch-retained', 'o-sketch-core', 'o-elev-box', 'o-elev-area', 'o-elev-area-out', 'o-elev-saddles', 'o-elev-saddles-out', 'o-elev-ridges', 'o-elev-note', 'o-elev-agree', 'o-key-mapped', 'o-elev-warnings', 'o-loops-box', 'o-loops-go', 'o-loops-add', 'o-loops-clear', 'o-loops-covered', 'o-loops-covered-row', 'o-loops-out', 'o-loops-note', 'o-loops-list', 'o-loops-added', 'o-sketch-note', 'o-sketch-tools', 'o-sketch-finish', 'o-sketch-undo', 'o-sketch-cancel', 'o-sketches',
     'o-ask-shares', 'o-owners', 'o-owners-lede', 'o-owners-table', 'o-owners-body', 'o-owners-note', 'o-appendix', 'o-invite', 'o-print-invite',
     ...['network', 'climate', 'frontier', 'commitments'].flatMap(w => [`o-ask-${w}`, `o-${w}-box`, `o-${w}`, `o-${w}-note`])])
     assert.equal((h.match(new RegExp(`\\sid="${id}"`, 'g')) || []).length, 1, id);
-  for (const file of ['open.js', 'own-engine.js', 'map-fit.js', 'studio-worker.js']) {
+  for (const file of ['open.js', 'file-arrival.js', 'own-engine.js', 'map-fit.js', 'studio-worker.js']) {
     const src = await readFile(path.join(siteRoot, 'src', 'js', file), 'utf8');
     assert.doesNotMatch(src, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie/, `${file}: no network and no storage`);
   }

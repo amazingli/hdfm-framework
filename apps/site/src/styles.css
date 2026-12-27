@@ -656,6 +656,9 @@ select{width:100%;padding:.4rem;margin-top:.3rem;border:1px solid var(--rule);ba
 .studio-controls h2.panel-title{font-family:var(--display);font-stretch:100%;font-weight:800;font-size:1.02rem;letter-spacing:0;margin:1.1rem 0 .5rem;line-height:1.2;max-width:none}
 .studio-controls h2.panel-title:first-child{margin-top:0}
 .open-grid input[type=file]{width:100%;font:inherit;font-size:.86rem;margin:.2rem 0 .4rem}
+.arrival{border:2px solid var(--moss);border-radius:2px;padding:.7rem .8rem;margin:0 0 .9rem;overflow-wrap:anywhere}
+.arrival p{margin:0}
+.arrival .presets[hidden]{display:none}
 .file-facts{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.15rem .6rem;margin:.7rem 0 0;font-size:.84rem;line-height:1.4;border-top:1px solid var(--rule);padding-top:.6rem}
 .file-facts dt{font-family:var(--display);font-stretch:85%;color:var(--muted)}
 .file-facts dd{margin:0;overflow-wrap:anywhere}
