@@ -59,6 +59,7 @@ Tested in [`test/server.test.mjs`](test/server.test.mjs):
 - **H5** Nothing is written and nothing leaves your machine: the server imports no network module.
 - **H6** A call over the time limit returns an error; the server keeps answering.
 - **H7** No tool takes coordinates, a URL or a destination.
+- **H8** `propose_loops` says whether its weak-point test ran: `weakPointTest` is `complete`, `partial` or `not_run`, with the reason. "No single point of failure" is said only when it is `complete`.
 
 ```sh
 npm test

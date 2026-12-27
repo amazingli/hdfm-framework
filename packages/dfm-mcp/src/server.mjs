@@ -20,6 +20,9 @@
 //      returns an error and the server keeps answering.
 // - H7 No tool takes or returns anything but the package it was given: data stays on the
 //      user's machine.
+// - H8 "No weak point" is said only when the test ran. propose_loops answers with
+//      `weakPointTest`: `complete`, `partial` (a linked pair could not be confirmed) or
+//      `not_run`, with the reason, and a summary that is not `complete` says so.
 import {readFile, stat} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
 import {fileURLToPath} from 'node:url';
@@ -138,6 +141,36 @@ export function summarizeCheck(r) {
 const statusSummary = (r, okText) => (r.status === 'incomplete'
   ? `No result: the input is incomplete. ${r.reasons?.[0] ?? ''}`.trim()
   : okText(r));
+
+/**
+ * Did the weak-point test behind a placeLoops result run (H8)? The engine answers status 'ok' with
+ * no proposals when it could not test, so 'ok' and an empty list do not mean "no weak point".
+ * @returns {{status: 'complete'|'partial'|'not_run', reason: string|null}}
+ */
+export function weakPointTest(r) {
+  if (r.status !== 'ok') return {status: 'not_run', reason: r.reasons?.[0] ?? 'The engine returned no result.'};
+  const {linkedPairs, robustPairs, singlePointsOfFailure} = r.before;
+  // The engine's own words for what it could not test.
+  const why = (r.warnings ?? []).filter(w => /robust/i.test(w)).join(' ');
+  if (robustPairs == null || singlePointsOfFailure == null) return {status: 'not_run', reason: why || 'The engine gave no reason; see result.warnings.'};
+  if (!linkedPairs) return {status: 'not_run', reason: 'No pair of core areas is linked, so there was no connection to test.'};
+  if (why || (singlePointsOfFailure === 0 && robustPairs < linkedPairs)) return {status: 'partial', reason: why || 'At least one linked core pair could not be confirmed; see result.warnings.'};
+  return {status: 'complete', reason: null};
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export function summarizeLoops(r) {
+  const test = weakPointTest(r);
+  return statusSummary(r, x => {
+    if (test.status === 'not_run') return `Weak points were not tested, so this does not show whether there are any, and no loop is proposed. ${test.reason}`;
+    const note = test.status === 'partial' ? ` The test was partial: ${test.reason}` : '';
+    if (x.proposals.length) return `${plural(x.proposals.length, 'link')} proposed: robust core pairs ${x.before.robustPairs} to ${x.after.robustPairs} of ${x.after.totalPairs}; ${plural(x.after.singlePointsOfFailure, 'weak point')} left. Straight lines to walk, not routes.${note}`;
+    if (x.before.singlePointsOfFailure) return `No link tried removed a weak point; ${x.unresolved.length} left, each with a reason.${note}`;
+    if (test.status === 'partial') return `Not every linked core pair could be tested, so weak points cannot be ruled out, and no loop is proposed. ${test.reason}`;
+    return `No single point of failure was found (linked core pairs tested: ${x.before.linkedPairs}), so no loop is proposed.`;
+  });
+}
 
 // -- server ---------------------------------------------------------------------
 export function buildServer() {
@@ -259,7 +292,7 @@ export function buildServer() {
 
   server.tool('propose_loops', {
     title: 'Propose loops for the weak points',
-    description: `For each place where one disturbance would part two core areas, the shortest straight link around it, re-tested by the network analysis and kept only if it helps. Each proposal lists the parcels it crosses and their consent. A proposed link is a line to walk, not a route, and not a commitment. Several network runs: can take a minute. ${ONE_OF}`,
+    description: `For each place where one disturbance would part two core areas, the shortest straight link around it, re-tested by the network analysis and kept only if it helps. Each proposal lists the parcels it crosses and their consent. A proposed link is a line to walk, not a route, and not a commitment. weakPointTest says whether the test ran: only "complete" with no weak point means none was found. Several network runs: can take a minute. ${ONE_OF}`,
     inputSchema: inputTool({
       covered_only: {type: 'boolean', description: 'Only propose links that stay on parcels with covering consent (default false). Needs parcels.'},
       max_links: {type: 'integer', minimum: 1, maximum: 8, description: 'Most links to propose (default 3).'},
@@ -269,11 +302,7 @@ export function buildServer() {
     const {input, name} = await loadInput(args);
     const r = await runInWorker('placeLoops', {...input, treatments: []}, {coveredOnly: args.covered_only ?? false, maxLinks: args.max_links ?? 3, maxTrials: args.max_trials ?? 10});
     const result = args.include_geometry || !r.proposals ? r : {...r, proposals: r.proposals.map(({feature, ...p}) => ({...p, id: feature.properties.dfm_id, kind: feature.properties.kind})), geometryOmitted: 'Pass include_geometry: true for each link as GeoJSON.'};
-    return answer({landscape: name, status: r.status,
-      summary: statusSummary(r, x => (x.proposals.length
-        ? `${x.proposals.length} link${x.proposals.length === 1 ? '' : 's'} proposed: robust core pairs ${x.before.robustPairs} to ${x.after.robustPairs} of ${x.after.totalPairs}; ${x.after.singlePointsOfFailure} weak point${x.after.singlePointsOfFailure === 1 ? '' : 's'} left. Straight lines to walk, not routes.`
-        : x.before.singlePointsOfFailure ? `No link tried removed a weak point; ${x.unresolved.length} left, each with a reason.` : 'No single point of failure was found, so no loop is proposed.')),
-      result});
+    return answer({landscape: name, status: r.status, summary: summarizeLoops(r), weakPointTest: weakPointTest(r), result});
   });
 
   server.tool('owner_shares', {
