@@ -3,7 +3,7 @@
 ## dfm-core 0.4.0 on npm; dfm-mcp 0.2.0
 
 - `@viridisconservation/dfm-core` 0.4.0 was published to npm on 19 December 2026. The registry tarball has the SHA-256 both sites pin (`bbfda240...e226`).
-- dfm-mcp 0.2.0 depends on it and adds four read-only tools: `propose_loops`, `owner_shares`, `commitment_terms` and `lines_from_elevation`. Each relays the engine's result unchanged (tests compare against a direct engine call). 20 tests. Not yet published to npm or the MCP registry.
+- dfm-mcp 0.2.0 depends on it and adds four read-only tools: `propose_loops`, `owner_shares`, `commitment_terms` and `lines_from_elevation`. Each relays the engine's result unchanged (tests compare against a direct engine call). `propose_loops` says whether its weak-point test ran, and never reports "no single point of failure" when it did not. 26 tests. Not yet published to npm or the MCP registry.
 
 ## dfm-core 0.4.17: connected area
 

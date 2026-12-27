@@ -1,4 +1,4 @@
-// Protocol behaviour and invariants H1-H7 of the DFM MCP server (see src/server.mjs).
+// Protocol behaviour and invariants H1-H8 of the DFM MCP server (see src/server.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as core from '@viridisconservation/dfm-core';
-import {buildServer, EXAMPLES_DIR, loadExample} from '../src/server.mjs';
+import {buildServer, EXAMPLES_DIR, loadExample, summarizeLoops, weakPointTest} from '../src/server.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = buildServer();
@@ -284,4 +284,85 @@ test('lines_from_elevation needs a sourced threshold and relays the engine', asy
   if (!missing.isError) assert.match(body(missing).summary, /^No result/);
   const both = await call('lines_from_elevation', {grid, grid_path: 'x.json', stream_area_ha: 1, stream_area_source: 's'});
   assert.ok(both.isError);
+});
+
+// -- H8: "no weak point" only when the test ran -----------------------------------
+const CLEAN = /No single point of failure was found/;
+/** Two cores 1.2 km apart, joined by the given strips of retained habitat ([south, north] latitudes). */
+const twoCores = async (strips, params = {}) => {
+  const doc = structuredClone((await loadExample('vergecommon-plan')).package);
+  Object.assign(doc.layers, {roads: [], crossings: [], treatments: []});
+  doc.layers.retained = strips.map(([s, n], i) => ({type: 'Feature', properties: {dfm_id: `strip-${i + 1}`},
+    geometry: {type: 'Polygon', coordinates: [[[0.0035973, s], [0.0143891, s], [0.0143891, n], [0.0035973, n], [0.0035973, s]]]}}));
+  Object.assign(doc.params, params);
+  return doc;
+};
+const NORTH = [0.0051, 0.00629], SOUTH = [0.0027, 0.0038]; // each over 120 m wide; the minimum is 100 m
+const widthM = m => [0.004, 0.004 + m / 111195];
+
+test('H8 the test ran and found nothing: says so, and calls the test complete', async () => {
+  const a = body(await call('propose_loops', {package: await twoCores([SOUTH, NORTH], {disturbanceWidthM: 40})}));
+  assert.equal(a.result.before.singlePointsOfFailure, 0);
+  assert.equal(a.result.before.robustPairs, 1);
+  assert.deepEqual(a.weakPointTest, {status: 'complete', reason: null});
+  assert.match(a.summary, CLEAN);
+});
+
+test('H8 the test ran and found a weak point: complete, and never a clean result', async () => {
+  const a = body(await call('propose_loops', {package: await twoCores([SOUTH], {disturbanceWidthM: 40}), max_links: 1, max_trials: 1}));
+  assert.equal(a.result.before.singlePointsOfFailure, 1);
+  assert.equal(a.weakPointTest.status, 'complete');
+  assert.doesNotMatch(a.summary, CLEAN);
+});
+
+test('H8 the test did not run: says so with the reason, never a clean result', async () => {
+  // No spine line and no disturbance width: the engine has nothing to test with. Three bundled examples are like this.
+  for (const args of [{package: await twoCores([SOUTH, NORTH])}, {example: 'vergecommon-plan'}, {example: 'woodlot-clearcut'}, {example: 'woodlot-thinning'}]) {
+    const a = body(await call('propose_loops', args));
+    assert.equal(a.status, 'ok', 'the engine status is relayed as it is');
+    assert.equal(a.result.before.robustPairs, null);
+    assert.equal(a.weakPointTest.status, 'not_run');
+    assert.match(a.weakPointTest.reason, /disturbance width/);
+    assert.match(a.summary, /^Weak points were not tested/);
+    assert.ok(a.summary.includes(a.weakPointTest.reason), 'the summary carries the reason');
+    assert.doesNotMatch(a.summary, CLEAN);
+  }
+});
+
+test('H8 the search ran out of budget: not run, with the engine\'s reason', async () => {
+  const input = {...core.fromLandscapePackage((await loadExample('watershed-lines')).package), treatments: []};
+  const r = core.placeLoops(input, {cutBudget: 100, maxLinks: 1, maxTrials: 1});
+  assert.equal(r.status, 'ok');
+  assert.equal(r.before.robustPairs, null);
+  assert.equal(weakPointTest(r).status, 'not_run');
+  assert.match(weakPointTest(r).reason, /more than 100 test disturbances/);
+  assert.doesNotMatch(weakPointTest(r).reason, /underpass/, 'only the reason, not every warning');
+  assert.match(summarizeLoops(r), /^Weak points were not tested.*more than 100 test disturbances/);
+  assert.doesNotMatch(summarizeLoops(r), CLEAN);
+});
+
+test('H8 no cores linked, or a link the test cannot confirm: never a clean result', async () => {
+  const apart = body(await call('propose_loops', {package: await twoCores([widthM(60)], {disturbanceWidthM: 40})}));
+  assert.equal(apart.result.before.linkedPairs, 0);
+  assert.equal(apart.weakPointTest.status, 'not_run');
+  assert.match(apart.summary, /^Weak points were not tested.*No pair of core areas is linked/);
+  assert.doesNotMatch(apart.summary, CLEAN);
+
+  const narrow = body(await call('propose_loops', {package: await twoCores([widthM(100.5)], {disturbanceWidthM: 40})}));
+  assert.equal(narrow.result.before.singlePointsOfFailure, 0);
+  assert.equal(narrow.result.before.robustPairs, 0);
+  assert.equal(narrow.weakPointTest.status, 'partial');
+  assert.match(narrow.summary, /^Not every linked core pair could be tested.*cannot confirm that link/);
+  assert.doesNotMatch(narrow.summary, CLEAN);
+});
+
+test('H8 incomplete input: no result, and the test is reported as not run', async () => {
+  const broken = await twoCores([SOUTH, NORTH], {disturbanceWidthM: 40});
+  delete broken.params.minWidthM;
+  const a = body(await call('propose_loops', {package: broken}));
+  assert.equal(a.status, 'incomplete');
+  assert.equal(a.weakPointTest.status, 'not_run');
+  assert.equal(a.weakPointTest.reason, a.result.reasons[0]);
+  assert.match(a.summary, /^No result/);
+  assert.doesNotMatch(a.summary, CLEAN);
 });
