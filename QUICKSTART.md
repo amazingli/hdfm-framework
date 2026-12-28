@@ -61,10 +61,12 @@ npm test
 Expected last lines:
 
 ```
-# tests 135
-# pass 135
+# tests 246
+# pass 246
 # fail 0
 ```
+
+The count grows as tests are added. `# fail 0` is the line to check.
 
 ## 3. Research toolkit: synthetic topology comparison (Python 3.8+)
 
@@ -78,7 +80,7 @@ python -m pytest -q
 MPLBACKEND=Agg python examples/synthetic_landscape_validation.py --n-landscapes 100 --seed 42 --no-save
 ```
 
-`pytest` should report `73 passed`. The comparison takes a few seconds and prints this table:
+`pytest` should report `74 passed`, or more as tests are added, and no failures. The comparison takes a few seconds and prints this table:
 
 ```
 Topology             Mean H       Std H        vs. Dendritic        p-value
