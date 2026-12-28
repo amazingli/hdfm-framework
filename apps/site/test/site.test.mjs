@@ -42,7 +42,7 @@ test('every internal link and asset resolves to a built file', async () => {
 
 // Pages work without JavaScript. Four pages add first-party modules: the home page's globe, the
 // Design Studio, the system tour and the break-even calculator. Nothing else may load a script, and no script may come from elsewhere.
-const SCRIPT_PAGES = {'index.html': ['/js/globe.js', '/js/zoom.js', '/js/tour.js'], 'studio/index.html': ['/js/studio.js'], 'studio/open/index.html': ['/js/open.js'], 'why/index.html': ['/js/explorer.js'], 'system/index.html': ['/js/tour.js']};
+const SCRIPT_PAGES = {'designs/mad-river/index.html': ['/js/design.js'], 'designs/flint-hills/index.html': ['/js/design.js'], 'index.html': ['/js/globe.js', '/js/zoom.js', '/js/tour.js'], 'studio/index.html': ['/js/studio.js'], 'studio/open/index.html': ['/js/open.js'], 'why/index.html': ['/js/explorer.js', '/js/rotation.js'], 'system/index.html': ['/js/tour.js'], 'landscape/index.html': ['/js/landscape.js'], 'mapping/index.html': ['/js/mapping.js']};
 const scriptTags = h => [...h.matchAll(/<script[^>]*>/gi)].map(m => m[0]);
 
 test('no third-party requests: no external scripts, styles, fonts or images', () => {
@@ -79,7 +79,7 @@ test('the map illustration is labelled for screen readers and marked as not a re
 
 test('sitemap lists the public pages', async () => {
   const xml = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
-  for (const u of ['/', '/unbroken/', '/data-format/', '/why/', '/studio/', '/studio/open/', '/system/', '/method/']) assert.match(xml, new RegExp(`<loc>https://dendriticforest\\.com${u.replace(/\//g, '\\/')}</loc>`));
+  for (const u of ['/', '/unbroken/', '/data-format/', '/why/', '/studio/', '/studio/open/', '/system/', '/landscape/', '/mapping/', '/method/', '/designs/', '/designs/mad-river/', '/designs/flint-hills/']) assert.match(xml, new RegExp(`<loc>https://dendriticforest\\.com${u.replace(/\//g, '\\/')}</loc>`));
   assert.doesNotMatch(xml, /404/);
 });
 
@@ -123,7 +123,7 @@ test('every page links to VergeCommon, and nothing promises what is not live yet
     html['unbroken/index.html'].includes(`href="${woodland}#first-woodlot"`),
     'the pilot offer goes to the first-woodlot contact',
   );
-  assert.match(html['index.html'], /woodland page says whether they are open yet/);
+  assert.match(html['method/index.html'], /woodland page says whether they are open yet/);
   assert.doesNotMatch(html['index.html'], /woodland projects are open/i);
 });
 
@@ -155,7 +155,8 @@ test('every id on a page is unique, including the reused spine geometry', () => 
 });
 
 test('the spine section shows four stages in time order, decorative panels hidden from screen readers', () => {
-  const h = html['index.html'];
+  // Since the home page was rewritten around the mission (24 December 2026) the spine section is on /system/.
+  const h = html['system/index.html'];
   const section = h.slice(h.indexOf('<section id="spine">'), h.indexOf('</section>', h.indexOf('<section id="spine">')));
   assert.deepEqual([...section.matchAll(/class="spine-map spine-panel stage-([a-d])"/g)].map(m => m[1]), ['a', 'b', 'c', 'd']);
   assert.equal((section.match(/aria-hidden="true" focusable="false"/g) || []).length, 4);
@@ -205,7 +206,8 @@ test('the biome section says what the engine does on flat land, and keeps roads 
 });
 
 test('the spine section claims only what the engine tests', () => {
-  const home = html['index.html'];
+  assert.doesNotMatch(html['index.html'], /second way around/i);
+  const home = html['system/index.html'];
   // Loops are tested for single points of failure; the page must not promise that a loop always gives a way around.
   assert.doesNotMatch(home, /second way around/i);
   assert.match(home, /shows where one disturbance/);
@@ -271,16 +273,29 @@ test('the repository llms.txt is in the llms.txt layout, links to files that exi
   assert.match(await readFile(path.join(repoRoot, 'README.md'), 'utf8'), /\n## Try it from your agent\n/);
 });
 
-test('every page links the related open projects and one labelled Viridis service link, with no price', async () => {
-  // The method is free here; paid work lives on viridisconservation.com, never on this site.
+test('every page links the related open projects and one labelled mapping service link; prices on the home offer and the mapping page only, and no purchase language', async () => {
+  // Owner decision, 24 December 2026: mapping work is requested through this site (/mapping/), not
+  // through viridisconservation.com. The method stays free here, and nothing is sold or paid for
+  // on any page: a visitor writes, and is sent a quote.
   const {vergecommon} = JSON.parse(await readFile(path.join(dist, '..', 'site.config.json'), 'utf8'));
   for (const [name, h] of Object.entries(html)) {
     const foot = h.slice(h.indexOf('<footer class="site-foot">'));
-    for (const url of ['https://globalsoilintelligence.com/', 'https://viridisconservation.com/ecosystem', 'https://viridisconservation.com/organizations', vergecommon]) {
+    for (const url of ['https://globalsoilintelligence.com/', 'https://viridisconservation.com/ecosystem', '/mapping/', vergecommon]) {
       assert.ok(foot.includes(`href="${url}"`), `${name} footer links ${url}`);
     }
-    assert.equal(foot.match(/Ask Viridis to run and review a check/g)?.length, 1, `${name}: one service link`);
-    assert.doesNotMatch(h, /[$€£]\s?\d|per month|subscribe|buy now|checkout/i, `${name}: no price or purchase language`);
+    assert.equal(foot.match(/Commission a corridor map/g)?.length, 1, `${name}: one service link`);
+    assert.ok(!h.includes('viridisconservation.com/organizations'), `${name}: paid work is no longer sent to the Viridis organizations page`);
+    // Prices are stated in the home page's offer (owner decision, 19 December 2026) and on the
+    // mapping page (24 December 2026). They match Viridis Conservation's price list (26 December 2026). No other page carries a price, and no page carries
+    // purchase language.
+    const PRICE_LINE = 'A reviewed design is $1,200 for one ownership up to 1,000 acres, $1,500 for one co-op, and from $4,000 for a whole landscape. The first fit check is free.';
+    const rest = name === 'index.html' ? h.replace(PRICE_LINE, '') : name === 'mapping/index.html' ? h.replace('<p class="chip live">$1,200 or $1,500</p>', '').replace('<p class="chip live">From $4,000</p>', '') : h;
+    if (name === 'index.html') assert.equal(h.split(PRICE_LINE).length, 2, 'the price line appears exactly once');
+    // A design page may carry one income comparison (DS6): published prices and growth for the
+    // place, not a price of ours. It is checked on its own below; everything outside it stays price-free.
+    const outside = rest.replace(/<section class="land-income">[\s\S]*?<\/section>/, '');
+    if (outside !== rest) assert.ok(name.startsWith('designs/'), `${name}: only a design page carries an income comparison`);
+    assert.doesNotMatch(outside, /[$€£]\s?\d|per month|subscribe|buy now|checkout/i, `${name}: no other price or purchase language`);
     assert.doesNotMatch(foot, /[?&]utm_|[?&]ref=/, `${name}: footer links carry no tracking`);
   }
 });
@@ -345,7 +360,7 @@ test('the case page labels the thesis as untested, grades every claim, and cites
   // Each numbered source the text points to is in the list.
   const sources = h.slice(h.indexOf('<ol class="sources">'), h.indexOf('</ol>', h.indexOf('<ol class="sources">')));
   const count = (sources.match(/<li>/g) || []).length;
-  assert.equal(count, 10);
+  assert.equal(count, 13);
   for (const [, n] of evidence.matchAll(/Sources? (\d+)/g)) assert.ok(+n >= 1 && +n <= count, `source ${n}`);
 });
 
@@ -415,7 +430,7 @@ test('the studio page says what it is: a fictional example, the real engine, and
 });
 
 test('every element id the page scripts look up exists on their page', async () => {
-  for (const [page, file, prefix] of [['index.html', 'globe.js', ''], ['index.html', 'zoom.js', ''], ['studio/index.html', 'studio.js', ''], ['why/index.html', 'explorer.js', ''], ['system/index.html', 'tour.js', '']]) {
+  for (const [page, file, prefix] of [['index.html', 'globe.js', ''], ['index.html', 'zoom.js', ''], ['studio/index.html', 'studio.js', ''], ['why/index.html', 'explorer.js', ''], ['system/index.html', 'tour.js', ''], ['landscape/index.html', 'landscape.js', '']]) {
     for (const [, id] of (await readFile(path.join(dist, 'js', file), 'utf8')).matchAll(/getElementById\('([\w-]+)'\)/g)) assert.match(html[page], new RegExp(`\\sid="${id}"`), `${file}: #${id}`);
     const js = await readFile(path.join(dist, 'js', file), 'utf8');
     for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.match(html[page], new RegExp(`\\sid="${prefix}${id}"`), `${file}: #${id}`);
@@ -467,7 +482,13 @@ test('the bundled engine is the repository engine', async t => {
   const core = path.join(siteRoot, '..', '..', 'packages', 'dfm-core');
   const bundle = await import(path.join(siteRoot, 'src', 'vendor', 'dfm-engine.js'));
   assert.match(bundle.BUNDLED_FROM, /^@viridisconservation\/dfm-core@\d+\.\d+\.\d+$/);
-  assert.ok(bundle.ENGINE_VERSION.endsWith(bundle.BUNDLED_FROM.split('@').at(-1)));
+  // Results name the engine version whose answers they are. A patch release changes no answer
+  // (0.4.1 only made the weak-point search faster), so the result version may trail the package
+  // by patch number, never by minor.
+  const [pMajor, pMinor, pPatch] = bundle.BUNDLED_FROM.split('@').at(-1).split('.').map(Number);
+  const [eMajor, eMinor, ePatch] = bundle.ENGINE_VERSION.split('-').at(-1).split('.').map(Number);
+  assert.deepEqual([eMajor, eMinor], [pMajor, pMinor]);
+  assert.ok(ePatch <= pPatch);
   // The container build copies apps/site alone; a full checkout also checks the bundle is current.
   if (!existsSync(path.join(core, 'package.json'))) return t.skip('packages/dfm-core is outside this build context');
   const pkg = JSON.parse(await readFile(path.join(core, 'package.json'), 'utf8'));
@@ -623,10 +644,11 @@ test('the zoom through the scales and the tour readouts say only what the exampl
   }
   assert.match(h, /The region, continent and Earth are illustrations of the aim, not maps/);
   assert.match(h, /<canvas id="zoom-globe"[^>]+role="img"[^>]+aria-label="[^"]{60,}"/);
-  // The offer near the top sends paid work to Viridis, with no price here.
+  // The offer near the top sends paid work to the mapping service page and states its prices.
   const offer = h.slice(h.indexOf('<section class="offer"'), h.indexOf('</section>', h.indexOf('<section class="offer"')));
-  assert.ok(offer.includes('href="https://viridisconservation.com/organizations"'));
-  assert.ok(h.indexOf('<section class="offer"') < h.indexOf('<section id="spine">'), 'the offer comes before the detail');
+  assert.ok(offer.includes('href="/mapping/"'));
+  assert.ok(offer.includes('A reviewed design is $1,200 for one ownership up to 1,000 acres, $1,500 for one co-op, and from $4,000 for a whole landscape. The first fit check is free.'));
+  assert.ok(h.indexOf('<section id="valley"') < h.indexOf('<section class="offer"') && h.indexOf('<section class="offer"') < h.indexOf('<section id="scales">'), 'the offer comes straight after the real valley');
 
   // The tour's readouts, against the fixture and the engine.
   const engine = await import(path.join(siteRoot, 'src', 'vendor', 'dfm-engine.js'));
@@ -806,13 +828,13 @@ test('Open your own landscape reads a package, applies the page\'s choices and r
   assert.match(h, /Roads, water and ownership still come from a file: this page shows no aerial imagery and does not draw them/);
   assert.match(h, /A sketch is as accurate as your hand on this map\. It is marked as sketched in the package, and is no substitute for a surveyed boundary/);
   assert.match(h, /It does not establish that wildlife moves through them, that genes flow, that a stand is old growth, or that a plan meets any regulation/);
-  for (const id of ['open-app', 'o-file', 'o-examples', 'o-facts', 'o-plan', 'o-draft', 'o-draft-row', 'o-draft-hint', 'o-units', 'o-units-box', 'o-parcels', 'o-parcels-box', 'o-drop', 'o-svg', 'o-caption',
+  for (const id of ['open-app', 'o-arrival', 'o-arrival-note', 'o-arrival-choice', 'o-arrival-open', 'o-arrival-leave', 'o-file', 'o-examples', 'o-facts', 'o-plan', 'o-draft', 'o-draft-row', 'o-draft-hint', 'o-units', 'o-units-box', 'o-parcels', 'o-parcels-box', 'o-drop', 'o-svg', 'o-caption',
     'o-status', 'o-status-word', 'o-status-note', 'o-stage', 'o-reasons', 'o-warnings', 'o-warnings-box', 'o-results', 'o-links', 'o-links-note', 'o-area', 'o-area-note', 'o-timeline', 'o-engine', 'o-checksum',
     'o-download', 'o-download-result', 'o-print', 'o-receipt', 'o-receipt-list', 'o-sketch-box', 'o-sketch-harvest', 'o-sketch-light', 'o-sketch-retained', 'o-sketch-core', 'o-elev-box', 'o-elev-area', 'o-elev-area-out', 'o-elev-saddles', 'o-elev-saddles-out', 'o-elev-ridges', 'o-elev-note', 'o-elev-agree', 'o-key-mapped', 'o-elev-warnings', 'o-loops-box', 'o-loops-go', 'o-loops-add', 'o-loops-clear', 'o-loops-covered', 'o-loops-covered-row', 'o-loops-out', 'o-loops-note', 'o-loops-list', 'o-loops-added', 'o-sketch-note', 'o-sketch-tools', 'o-sketch-finish', 'o-sketch-undo', 'o-sketch-cancel', 'o-sketches',
     'o-ask-shares', 'o-owners', 'o-owners-lede', 'o-owners-table', 'o-owners-body', 'o-owners-note', 'o-appendix', 'o-invite', 'o-print-invite',
     ...['network', 'climate', 'frontier', 'commitments'].flatMap(w => [`o-ask-${w}`, `o-${w}-box`, `o-${w}`, `o-${w}-note`])])
     assert.equal((h.match(new RegExp(`\\sid="${id}"`, 'g')) || []).length, 1, id);
-  for (const file of ['open.js', 'own-engine.js', 'map-fit.js', 'studio-worker.js']) {
+  for (const file of ['open.js', 'file-arrival.js', 'own-engine.js', 'map-fit.js', 'studio-worker.js']) {
     const src = await readFile(path.join(siteRoot, 'src', 'js', file), 'utf8');
     assert.doesNotMatch(src, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie/, `${file}: no network and no storage`);
   }
@@ -1124,7 +1146,7 @@ test('a first-time visitor is told the idea in plain words before any term is us
   // Every term the site leans on is defined once, in the same place.
   for (const term of ['Old growth', 'Core area', 'Corridor', 'Spine', 'Link', 'Weak point', 'Loop', 'Consent']) assert.match(primer, new RegExp(`<dt>${term}</dt><dd>[^<]{20,}</dd>`));
   // A next step for each kind of visitor, and the owner's leads to VergeCommon's no-account try.
-  for (const href of ['/system/', '/studio/', 'https://vergecommon.com/try', '#use', '/why/']) assert.ok(primer.includes(`href="${href}"`), href);
+  for (const href of ['/system/', '/studio/', 'https://vergecommon.com/try', '/method/#use', '/why/']) assert.ok(primer.includes(`href="${href}"`), href);
   // Settled and open are told apart here too.
   assert.match(primer, /has not been tested in the field/);
   assert.doesNotMatch(primer, /guarantee|proven|certif/i);
@@ -1144,4 +1166,526 @@ test('the design pages hand a finished design to VergeCommon as a file the owner
     assert.doesNotMatch(box, /vergecommon\.com\/[^"]*[?#]/);
     assert.doesNotMatch(box, /committed|guarantee|certif/i);
   }
+});
+
+test('the design pages say in plain words what is on the screen before any control is used', () => {
+  const studio = html['studio/index.html'], open = html['studio/open/index.html'];
+  for (const h of [studio, open]) {
+    const box = h.slice(h.indexOf('class="plain-words"'), h.indexOf('</details>', h.indexOf('class="plain-words"')));
+    assert.ok(h.indexOf('class="plain-words"') > 0 && h.indexOf('class="plain-words"') < h.indexOf('<section id='), 'in the page head, before the tool');
+    assert.ok(box.includes('href="/#new-here"'));
+    assert.doesNotMatch(box, /guarantee|proven|certif/i);
+  }
+  assert.match(studio, /if this harvest goes ahead, are the old-forest patches still joined\?/);
+  for (const term of ['core areas', 'corridors', 'spine']) assert.match(studio, new RegExp(`<strong>${term}</strong>`));
+  assert.match(open, /<strong>No such file\?<\/strong> Most people do not have one\./);
+  assert.ok(open.includes('href="https://vergecommon.com/try"'));
+});
+
+test('LP1 to LP4: the landscape page prints what the engine returns on its fictional watershed', async () => {
+  const engine = await import(path.join(siteRoot, 'src', 'vendor', 'dfm-engine.js'));
+  const {landscapeDemo, landscapeFigures, PATCH} = await import(path.join(siteRoot, 'src', 'js', 'landscape-engine.js'));
+  const demo = landscapeDemo(engine);
+  for (const r of [demo.plan, demo.loops, demo.tie]) assert.equal(r.status, 'ok', r.reasons?.join(' '));
+  // LP1: the fixture's twelve stream lines and nine woodlots, no ridge links
+  assert.equal(demo.plan.summary.branches, 12);
+  assert.equal(demo.plan.parcels.length, 9);
+  // LP2: second ways stop inside the band and leave fewer single ways out
+  const n = landscapeFigures(demo);
+  assert.ok(n.planPct < 20 && n.pctAfter >= 20 && n.pctAfter <= 30, `${n.planPct} -> ${n.pctAfter}`);
+  assert.equal(n.singleBefore, 12);
+  assert.ok(n.singleAfter < n.singleBefore && n.exposureAfter < n.exposureBefore);
+  assert.equal(demo.loops.links.length, n.links);
+  // LP3: one 300 m square (60 fixture units of 5 m), off the plan, tied in with a second way out
+  assert.equal(PATCH.side, 60);
+  assert.equal(n.patchHa, 9);
+  assert.equal(n.patchState, 'tied');
+  assert.ok(n.tieM > 0 && n.secondM > n.tieM);
+  assert.deepEqual(demo.tie.links.map(f => f.properties.purpose).sort(), ['second way', 'tie'].sort());
+  // LP4: the page holds no typed-in figure for these, and says what the drawing is not
+  const h = html['landscape/index.html'];
+  for (const id of ['l-map', 'l-plan', 'l-weak', 'l-loops', 'l-tie', 'l-status', 'l-facts', 'l-show-loops', 'l-show-tie', 'l-show-woodlots']) assert.match(h, new RegExp(`\\sid="${id}"`), id);
+  assert.match(h, /<dd id="l-plan"><\/dd>/);
+  assert.match(h, /A fictional watershed, not a real place\. The corridor widths are test values/);
+  assert.match(h, /not evidence that any species moves along it/);
+  assert.match(html['system/index.html'], /href="\/landscape\/"/);
+});
+
+test('the mapping service page: prices, a request by email, a real draft shown for what it is, and how the three places fit', async () => {
+  const h = html['mapping/index.html'];
+  // prices once each, a free fit check, and no way to pay here
+  assert.equal(h.split('$1,200 or $1,500').length, 2); assert.equal(h.split('From $4,000').length, 2);
+  assert.match(h, /Nothing is sold or paid for on this page: you write to us, and we reply with a quote\./);
+  assert.equal(h.match(/href="mailto:justin@viridisconservation\.com\?subject=Corridor%20map%3A%20free%20fit%20check"/g).length, 2);
+  assert.doesNotMatch(h, /<form|stripe|payment link/i);
+  // the example is real ground, public layers only, and is called a draft
+  assert.match(h, /This example has been reviewed and signed by Viridis\. Its corridor widths are our standard starting widths for temperate forest \(<a href="https:\/\/github\.com\/jdhart81\/hdfm-framework\/blob\/main\/docs\/CORRIDOR_WIDTHS\.md">version 1<\/a>\), a floor not tuned to this landscape, and nothing on it has been walked\./);
+  assert.match(h, /carries no parcel lines: it asks nothing of any landowner/);
+  assert.match(h, /not evidence that any species moves along these lines/);
+  // Owner decision, 24 December 2026: Viridis is the reviewer; a client may commission a cross-check.
+  assert.match(h, /Viridis reviews every design: we set the corridor widths with their sources, check the priority places and sign it\. You are free to have your own forester or ecologist cross-check it/);
+  assert.doesNotMatch(h, /scheduling the first reviews|named reviewer/);
+  // the model: a flat map first, a canvas that says what it shows, controls that are buttons
+  assert.match(h, /<img id="valley-flat" src="\/img\/mad-river-plan\.jpg" width="1024" height="1592" alt="[^"]{120,}"/);
+  assert.match(h, /<canvas id="valley-3d" hidden tabindex="0" role="img" aria-label="[^"]{160,}"><\/canvas>/);
+  for (const id of ['valley-plan', 'valley-left', 'valley-right', 'valley-in', 'valley-out', 'valley-status', 'valley-controls']) assert.match(h, new RegExp(`\\sid="${id}"`), id);
+  // how it fits: learn here, map here, act in VergeCommon, the company behind
+  const fit = h.slice(h.indexOf('<section id="together">'));
+  for (const step of ['Learn', 'Map', 'Act', 'Behind it']) assert.ok(fit.includes(`<span class="flow-step">${step}</span>`), step);
+  assert.ok(fit.includes('href="https://vergecommon.com/woodland/"') && fit.includes('href="https://viridisconservation.com"'));
+  // the pictures are this site's own files, and the figures on the page are the run's
+  const {stat} = await import('node:fs/promises');
+  for (const [f, max] of [['mad-river-heights.png', 600_000], ['mad-river-plan.jpg', 600_000], ['mad-river-ground.jpg', 600_000]]) {
+    const size = (await stat(path.join(dist, 'img', f))).size; assert.ok(size > 50_000 && size < max, `${f}: ${size}`);
+  }
+  for (const figure of ['24.4%', '75%', '306', '138', '37,205 hectares', '1,152 mapped stream lines']) assert.ok(h.includes(figure), figure);
+  // every page's navigation offers it
+  for (const [name, page] of Object.entries(html)) assert.match(page, /<a href="\/mapping\/"[^>]*>Mapping service<\/a>/, name);
+});
+
+test('T3-1: the terrain mesh places heights from an image in kilometres, by hand', async () => {
+  const {meshOf, metresOf, HEIGHT_SCALE} = await import(path.join(siteRoot, 'src', 'js', 'terrain3d.js'));
+  assert.equal(HEIGHT_SCALE, 50);
+  assert.equal(metresOf(0, 50), 1); assert.equal(metresOf(1, 0), 5.12); assert.equal(metresOf(195, 80), 1000);
+  // a 3 by 3 image on the equator, 0.02 degrees each way: flat at 100 m with a 1,000 m middle
+  const px = m => { const v = m * 50; return [v >> 8, v & 255, 0, 255]; };
+  const data = Uint8ClampedArray.from([100, 100, 100, 100, 1000, 100, 100, 100, 100].flatMap(px));
+  const mesh = meshOf({data, width: 3, height: 3}, [0, -0.01, 0.02, 0.01], {step: 1, lift: 2});
+  assert.equal(mesh.cols, 3); assert.equal(mesh.rows, 3); assert.equal(mesh.idx.length, 24);
+  assert.ok(Math.abs(mesh.wKm - 0.02 * 111.32) < 1e-6 && Math.abs(mesh.hKm - 0.02 * 110.95) < 1e-9);
+  assert.equal(mesh.lowM, 100); assert.equal(mesh.highM, 1000);
+  const at = k => [...mesh.pos.slice(k * 3, k * 3 + 3)].map(v => Math.round(v * 1e4) / 1e4);
+  assert.deepEqual(at(4), [0, 2, 0], 'the middle: at the centre, 1,000 m drawn twice as tall, in km');
+  assert.deepEqual(at(0), [-1.1132, 0.2, -1.1095], 'the north-west corner: west is negative x, north is negative z');
+  assert.deepEqual(at(8), [1.1132, 0.2, 1.1095]);
+  assert.deepEqual([...mesh.uv.slice(0, 2)], [0, 0]); assert.deepEqual([...mesh.uv.slice(16, 18)], [1, 1]);
+  assert.throws(() => meshOf({data: new Uint8ClampedArray(4 * 300 * 300), width: 300, height: 300}, [0, 0, 1, 1], {step: 1}), /too fine/);
+  // T3-2, T3-3 in the source: the size follows the container and is capped; motion stops for the reader
+  const src = await readFile(path.join(siteRoot, 'src', 'js', 'terrain3d.js'), 'utf8');
+  assert.match(src, /Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/); assert.match(src, /Math\.min\(1600,/);
+  assert.match(src, /prefers-reduced-motion: reduce/); assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|addEventListener\('wheel'/);
+});
+
+test('UX review, 24 December 2026: the home page shows the real valley early, and the header carries what a first visitor needs', () => {
+  const h = html['index.html'];
+  // the real valley comes straight after the one-minute idea, before the scales and the case
+  assert.ok(h.indexOf('id="new-here"') < h.indexOf('id="valley"') && h.indexOf('id="valley"') < h.indexOf('id="scales"'));
+  const valley = h.slice(h.indexOf('<section id="valley"'), h.indexOf('<section id="scales">'));
+  assert.match(valley, /The whole Mad River watershed in Vermont, planned from public maps/);
+  assert.ok(valley.includes('href="/mapping/#model"') && valley.includes('href="/landscape/"'));
+  assert.match(valley, /Reviewed and signed by Viridis, on our standard corridor widths, built from public layers with no parcel lines\. Nothing on it has been walked\./);
+  assert.match(valley, /<img src="\/img\/mad-river-plan\.jpg" width="1024" height="1592" loading="lazy" alt="[^"]{80,}"/);
+  // the hero says what is being built in under 90 words, and keeps the field-study caveat
+  const lede = h.match(/<p class="lede">(Most old forest is gone[^<]+)<\/p>/)[1];
+  assert.ok(lede.split(/\s+/).length < 90, `${lede.split(/\s+/).length} words`);
+  assert.match(lede, /We plan that network for whole landscapes, in any biome and on any ground\./);
+  assert.match(h, /Whether genes then flow along the spine is a question for field study/);
+  // header: six links, the studio last; reference pages are in the footer of every page
+  for (const [name, page] of Object.entries(html)) {
+    const nav = page.slice(page.indexOf('<nav aria-label="Site">'), page.indexOf('</nav>', page.indexOf('<nav aria-label="Site">')));
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['/system/', '/why/', '/landscape/', '/mapping/', '/unbroken/', '/studio/'], name);
+    const foot = page.slice(page.indexOf('<footer class="site-foot">'));
+    assert.ok(foot.includes('href="/method/"') && foot.includes('href="/data-format/"'), `${name}: the method and the data format are in the footer`);
+  }
+  assert.match(html['landscape/index.html'], /<a href="\/landscape\/" aria-current="page">Landscape plan<\/a>/);
+  assert.ok(html['landscape/index.html'].includes('href="/mapping/">See a real landscape mapped</a>'));
+});
+
+test('the home page is about the mission: whole landscapes first, ten sections, the harvest check as how a plan is kept', () => {
+  const h = html['index.html'];
+  // Owner decision, 24 December 2026: be clear about the mission. The home page tells one story.
+  assert.match(h, /<p class="eyebrow mission">Our mission: reconnect the world's old growth, in every biome, one landscape at a time<\/p>\n<h1>Keep the woods working\./);
+  const main = h.slice(h.indexOf('<main'), h.indexOf('</main>'));
+  const ids = [...main.matchAll(/<section[^>]*?(?:id="([\w-]+)"|aria-label="([^"]+)")[^>]*>/g)].map(m => m[1] ?? m[2]);
+  // Owner request, 26 December 2026: the working-woodlot drawings and the micro-to-macro story on the home page (#ground).
+  assert.deepEqual(ids, ['top', 'new-here', 'valley', 'offer', 'ground', 'scales', 'case', 'The method in three numbers', 'ecosystem', 'limits', 'start']);
+  for (const gone of ['studio-teaser', 'spine', 'check', 'use', 'who', 'research', 'everywhere']) assert.ok(!main.includes(`<section id="${gone}"`), gone);
+  // what moved is still on the site, where a reader looking for detail goes
+  for (const id of ['check', 'use', 'research']) assert.match(html['method/index.html'], new RegExp(`<section id="${id}">`), id);
+  assert.match(html['system/index.html'], /<section id="spine">/);
+  assert.match(html['why/index.html'], /<section id="who">/);
+  // the three places to take part, then the check as the way a plan is kept
+  const part = h.slice(h.indexOf('<section id="ecosystem">'), h.indexOf('</section>', h.indexOf('<section id="ecosystem">')));
+  assert.deepEqual([...part.matchAll(/<span class="flow-step">([^<]+)<\/span>/g)].map(m => m[1]), ['Learn', 'Map', 'Act', 'Keep it']);
+  for (const href of ['/system/', '/landscape/', '/studio/', '/mapping/', 'https://vergecommon.com/woodland/', '/method/#check', '/method/#how', '/data-format/']) assert.ok(part.includes(`href="${href}"`), href);
+  // shorter than it was (about 2,600 words). The limit was 1,900; the ground-up section of 26 December 2026,
+  // which is mostly drawings, raised it to 2,200.
+  const words = main.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  assert.ok(words < 2200, `${words} words`);
+  assert.match(h, /the check measures structure, not movement/);
+});
+
+test('landscape agnostic: the mapping service is for any biome and any ground, and says what has and has not been mapped', () => {
+  // Owner decision, 24 December 2026: the mapping business is landscape agnostic.
+  const m = html['mapping/index.html'], h = html['index.html'];
+  assert.match(m, /<h1>A corridor map for your landscape<\/h1>/);
+  assert.match(m, /<title>Corridor mapping for any landscape, in any biome/);
+  const any = m.slice(m.indexOf('<section id="anywhere">'), m.indexOf('</section>', m.indexOf('<section id="anywhere">')));
+  assert.deepEqual([...any.matchAll(/<h3>([^<]+)<\/h3>/g)].map(x => x[1]), ['Mountains and valleys', 'Prairie, savanna and flat country', 'Coasts, deltas and lake country', 'Dry country with no streams']);
+  assert.match(any, /nothing in the method needs a river, or a forest/);
+  assert.match(any, /So far we have mapped two real landscapes: the forested mountain watershed above and a <a href="\/designs\/flint-hills\/">tallgrass prairie unit in Kansas<\/a>, with the same engine and no rule changed for grass\. Coast, delta and dry country are still run on fictional examples in the engine's tests/);
+  assert.match(any, /a plantation is never counted, in any biome/);
+  for (const href of ['/method/#terrain', '/method/#biomes', '/method/#native']) assert.ok(any.includes(`href="${href}"`), href);
+  assert.ok(m.indexOf('id="model"') < m.indexOf('id="anywhere"') && m.indexOf('id="anywhere"') < m.indexOf('id="get"'));
+  // no page offers the service for a valley, a watershed or a town alone
+  for (const [name, page] of Object.entries(html)) assert.doesNotMatch(page, /for your valley|your real valley|whole watershed or town|one valley at a time|Start with one valley/, name);
+  assert.match(h, /This one is a forested mountain watershed\. The same method runs on <a href="\/mapping\/#anywhere">prairie, savanna, coast and dry country<\/a>/);
+  assert.match(h, /along the streams, ridges or whatever lines the land has/);
+});
+
+test('RT1 to RT4: a woodlot worked on rotation around a spine, and the shelter it casts, by hand', async () => {
+  const R = await import(path.join(siteRoot, 'src', 'js', 'rotation.js'));
+  // RT1, RT2: 100 ha, a quarter kept, 60 years, 6 m3 per ha a year
+  const y = R.rotationYear({areaHa: 100, retained: 0.25, rotationYears: 60, mai: 6});
+  assert.deepEqual([y.spineHa, y.workingHa, y.cutHaPerYear, y.volumeAllWorked, y.volumeWithSpine, y.kept], [25, 75, 1.25, 600, 450, 0.75]);
+  // growth on sheltered ground is the visitor's figure: +10% on three quarters of 75 ha
+  const g = R.rotationYear({areaHa: 100, retained: 0.25, rotationYears: 60, mai: 6, sheltered: 0.75, growthChange: 0.1});
+  assert.ok(Math.abs(g.volumeWithSpine - 450 * 1.075) < 1e-9);
+  // and it can be negative
+  assert.ok(R.rotationYear({areaHa: 100, retained: 0.25, rotationYears: 60, mai: 6, sheltered: 0.75, growthChange: -0.1}).volumeWithSpine < 450);
+  // break-even: 100/75 - 1 = a third more, spread over three quarters of the ground = 44%
+  assert.ok(Math.abs(g.breakEvenChange - (1 / 3) / 0.75) < 1e-9);
+  assert.equal(R.rotationYear({areaHa: 100, retained: 0.25, rotationYears: 60, mai: 6}).breakEvenChange, Infinity);
+  // RT1: twelve stands cut in turn, one every five years of a sixty-year rotation; none is ever older than the rotation
+  assert.deepEqual(R.standAges(0, 60, 12), [0, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5]);
+  assert.deepEqual(R.standAges(5, 60, 12).slice(0, 3), [5, 0, 55]);
+  assert.deepEqual(R.standAges(60, 60, 12), R.standAges(0, 60, 12));
+  for (let year = 0; year <= 60; year++) assert.equal(R.standAges(year, 60, 12).filter(a => a === 0).length, year % 5 === 0 ? 1 : 0);
+  // RT3: distances are multiples of tree height, from source 11
+  assert.deepEqual(R.SHELTER_H, {strong: 10, measurable: 30, upwind: [2, 5]});
+  assert.deepEqual(R.shelterDistances(25), {strongM: 250, measurableM: 750, upwindM: [50, 125]});
+  // RT4: the measured curve, read between its points and never beyond them
+  assert.equal(R.reachShare(250), 0.75); assert.equal(R.reachShare(0), 0); assert.equal(R.reachShare(5000), 1);
+  assert.ok(Math.abs(R.reachShare(175) - 0.585) < 1e-9);
+  for (let i = 1; i < R.MAD_RIVER_REACH.length; i++) assert.ok(R.MAD_RIVER_REACH[i][1] >= R.MAD_RIVER_REACH[i - 1][1]);
+  // the page: the figure for sheltered growth starts at zero, the unknown is said, and the sources are listed
+  const h = html['why/index.html'];
+  assert.match(h, /<input type="range" id="rot-growth" min="-10" max="20" step="1" value="0">/);
+  assert.match(h, /It starts at zero because nobody has measured it for a spine\. It can be negative/);
+  assert.match(h, /What has not been measured is the step between: how much a retained corridor changes the growth of the working stand beside it/);
+  assert.match(h, /It is not a yield forecast and not financial advice/);
+  for (const cite of ['Brandle, J. R., Hodges, L., &amp; Zhou, X. H. (2004)', 'Chen, J., Franklin, J. F., &amp; Spies, T. A. (1993)', 'Worrell, R., &amp; Malcolm, D. C. (1990)']) assert.ok(h.includes(cite), cite);
+  assert.equal([...h.slice(h.indexOf('<section id="sources">')).matchAll(/<li>/g)].length, 13);
+  assert.ok(h.indexOf('id="rotation"') < h.indexOf('id="explorer"'));
+  assert.ok(html['index.html'].includes('href="/why/#rotation"'));
+});
+
+test('DS1 to DS4, DP1, T3-4: every design has a page built from its descriptor, says where it stands, and can be made into one private file', async () => {
+  const {checkDesign, designPage, designFile, standing} = await import('../scripts/design-page.mjs');
+  const {settingsOf} = await import('../src/js/design.js');
+  const {meshOf} = await import('../src/js/terrain3d.js');
+  const root = path.dirname(dist);
+  const load = async slug => JSON.parse(await readFile(path.join(root, 'designs', `${slug}.json`), 'utf8'));
+  const mad = await load('mad-river'), flint = await load('flint-hills');
+  for (const d of [mad, flint]) {
+    const h = html[`designs/${d.slug}/index.html`];
+    // DP1: complete without script: flat map, four figures, limits, sources
+    assert.match(h, new RegExp(`<img id="valley-flat" src="/img/${d.plan}" width="${d.planSize[0]}" height="${d.planSize[1]}" alt="[^"]{120,}"`));
+    assert.equal((h.match(/<dt>/g) ?? []).length, 4);
+    for (const [n] of d.facts) assert.ok(h.includes(`<dt>${n}</dt>`), n);
+    // DS2: status and standing, and never a claim of review
+    // Owner decision, 24 December 2026: standard widths version 1 adopted for temperate forest only
+    // (docs/CORRIDOR_WIDTHS.md). The forest design uses them; the prairie design stays on test widths.
+    assert.ok(h.includes(d.slug === 'mad-river' ? '<span class="chip">Reviewed on standard widths, version 1</span> Reviewed for Viridis Conservation by Justin Hart, 2026-12-26.' : '<span class="chip">Draft on test widths</span> Not yet reviewed or signed.'));
+    // DS2: only a design whose descriptor carries a review says so (the Mad River design, signed 26 December 2026).
+    if (d.slug !== 'mad-river') assert.doesNotMatch(h, /Reviewed for Viridis Conservation by/);
+    assert.match(h, d.slug === 'mad-river' ? /The corridor widths are Viridis standard widths, version 1: a floor drawn from published guidance, adopted for this design as they stand and not tuned to this landscape\.<\/li>\n<li>At these widths a corridor is mostly edge\./ : /The corridor widths are test values, not yet set for this landscape\./);
+    assert.match(h, /not evidence that any species moves along these lines/);
+    // DS3: says whose design it is; no parcel or owner detail; no price and no form
+    assert.ok(h.includes('A Viridis example, built only from public layers. No client and no landowner data.'));
+    assert.doesNotMatch(h.replace(/<section class="land-income">[\s\S]*?<\/section>/, ''), /\$\d|<form|parcel/i);
+    // the canvas carries what the viewer needs, and the settings read back
+    const data = Object.fromEntries([...h.match(/<canvas id="valley-3d"[^>]+>/)[0].matchAll(/data-(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]]));
+    const set = settingsOf(data);
+    assert.deepEqual(set.box, d.box); assert.equal(set.lift, d.lift); assert.equal(set.heights, `/img/${d.heights}`);
+    for (const f of [d.heights, d.plan, d.ground, ...(d.forest ? [d.forest.image, d.forest.sectionImage, d.forest.rotationImage] : []), ...(d.income ? [d.income.image] : [])]) { const size = (await stat(path.join(dist, 'img', f))).size; assert.ok(size > 50_000 && size < 600_000, `${f}: ${size}`); }
+  }
+  // the prairie page states its own limits, by hand from the run: 364 road crossings, 48 blocks, 3 outlets
+  const f = html['designs/flint-hills/index.html'];
+  for (const text of ['21.3%', '48 of 48', '364', '387', 'three outlets instead of one', 'They are not a map of prairie that has never been plowed', 'prairie kept old still needs fire and grazing', 'drawn twelve times as tall']) assert.ok(f.includes(text), text);
+  // the list: both designs, and the three sharing rules
+  const list = html['designs/index.html'];
+  assert.ok(list.indexOf('/designs/mad-river/') < list.indexOf('/designs/flint-hills/'));
+  assert.deepEqual([...list.slice(list.indexOf('<section id="sharing">')).matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['Private by default', 'Public only by written agreement', 'Never on a public page']);
+  assert.match(list, /No client commissioned them and no landowner was asked for anything\./);
+  // the mapping page offers it, and every footer links the list
+  assert.match(html['mapping/index.html'], /The design is private by default: we send it as one file that opens in any browser and loads nothing from the internet\. If you agree in writing, it also gets <a href="\/designs\/">a public page like these<\/a>, with no parcel lines and no owners' names\./);
+  for (const [name, page] of Object.entries(html)) assert.ok(page.slice(page.indexOf('<footer class="site-foot">')).includes('<a href="/designs/">Designs</a>'), name);
+  // DS1: a bad descriptor is refused, each for its own reason
+  assert.throws(() => checkDesign({...mad, slug: 'Mad River'}), /slug/);
+  assert.throws(() => checkDesign({...mad, box: [1, 2, 0, 3]}), /box/);
+  assert.throws(() => checkDesign({...mad, facts: mad.facts.slice(0, 3)}), /four figures/);
+  assert.throws(() => checkDesign({...mad, limits: []}), /limit/);
+  assert.throws(() => checkDesign({...mad, review: {by: 'A Person'}}), /ISO date/);
+  assert.throws(() => settingsOf({box: '1,2,3', lift: '2'}), /box/);
+  assert.throws(() => settingsOf({box: '0,0,1,1', lift: '99'}), /lift/);
+  // DS2: a review is stated only when the descriptor carries it (fictional reviewer)
+  // Owner decision, 26 December 2026: Justin Hart reviewed and signed the Mad River design.
+  assert.equal(standing(mad), 'Reviewed for Viridis Conservation by Justin Hart, 2026-12-26.');
+  assert.equal(standing({...mad, review: undefined}), 'Not yet reviewed or signed.');
+  assert.equal(standing({...mad, review: {by: 'Example Reviewer', date: '2027-01-15'}}), 'Reviewed for Viridis Conservation by Example Reviewer, 2027-01-15.');
+  assert.ok(designPage(mad).meta.path === '/designs/mad-river/');
+  // DS4: the single file holds its images and script, names no address, and refuses anything else
+  const px = 'data:image/png;base64,AAAA', jp = 'data:image/jpeg;base64,AAAA';
+  const images = {[mad.heights]: px, [mad.plan]: jp, [mad.ground]: jp, [mad.forest.image]: px, [mad.forest.sectionImage]: px, [mad.forest.rotationImage]: jp, [mad.income.image]: px};
+  const file = designFile(mad, {images, script: 'console.log(1)', preparedFor: 'Example Land Trust (fictional)'});
+  assert.match(file, /Prepared for Example Land Trust \(fictional\)\. A private copy\. This file holds the whole design and loads nothing from the internet/);
+  assert.match(file, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">/);
+  assert.match(file, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(file.replace('dendriticforest.com', ''), /https?:\/\/|src="\/|href="/);
+  assert.throws(() => designFile(mad, {images: {...images, [mad.plan]: '/img/x.jpg'}, script: ''}), /data: address/);
+  assert.throws(() => designFile(mad, {images, script: 'fetch("x")'}), /must not import, fetch/);
+  // T3-4 by hand: a 2 by 2 grid of 100 m, 100 m, 100 m and 150 m. From the sea at lift 10 the low
+  // corner stands 1 km up; from the lowest point it stands at 0 and the high corner at 0.5 km.
+  const grid = {width: 2, height: 2, data: new Uint8ClampedArray([19, 136, 0, 255, 19, 136, 0, 255, 19, 136, 0, 255, 29, 76, 0, 255])};
+  const sea = meshOf(grid, [0, 0, 1, 1], {step: 1, lift: 10}), low = meshOf(grid, [0, 0, 1, 1], {step: 1, lift: 10, datum: 'low'});
+  assert.deepEqual([sea.pos[1], sea.pos[10]].map(v => +v.toFixed(6)), [1, 1.5]);
+  assert.deepEqual([low.pos[1], low.pos[10]].map(v => +v.toFixed(6)), [0, 0.5]);
+  assert.equal(low.lowM, 100); assert.equal(low.highM, 150);
+});
+
+test('DS5: a ground view of the forest grown old is shown only from research on the design\'s own bioregion', async () => {
+  const {checkForest, checkDesign, forestSection} = await import('../scripts/design-page.mjs');
+  const root = path.dirname(dist);
+  const mad = JSON.parse(await readFile(path.join(root, 'designs', 'mad-river.json'), 'utf8')), f = mad.forest;
+  const h = html['designs/mad-river/index.html'], k = html['designs/flint-hills/index.html'];
+  // the researched design: bioregion, drawing, the three states, measured apart from scenario
+  assert.ok(h.includes('<p class="small">Bioregion: Adirondack and New England mixed forest (Green Mountains).</p>'));
+  assert.match(h, /<img src="\/img\/mad-river-forest\.png" width="1747" height="856" loading="lazy" alt="[^"]{150,}">/);
+  assert.ok(h.includes('The first two are measured; the last is one scenario, not a forecast.'));
+  // the cross-section comes first, says what its trees are drawn from, and claims no measurement
+  assert.match(h, /<img src="\/img\/mad-river-section\.png" width="2628" height="513" loading="lazy" alt="[^"]{150,}">/);
+  assert.ok(h.indexOf('mad-river-section.png') < h.indexOf('mad-river-forest.png'));
+  assert.ok(h.includes("Working stands carry today's shares of trees; the corridor carries the scenario's. Stand ages and tree sizes are drawn by rule, not measured. The far ridges are this place's own: looking north up the valley"));
+  assert.throws(() => checkForest({...f, sectionSize: undefined}), /cross-section needs its size/);
+  // the rotation drawing: the woodlot keeps working. Figures by hand: 100 ha, a quarter kept, 60 years:
+  // 75 ha worked, 75 / 60 = 1.25 ha a year, 75 x 6 = 450 m3 against 100 x 6 = 600. No yield gain is claimed.
+  assert.match(h, new RegExp(`<img src="/img/mad-river-rotation\\.jpg" width="${f.rotationSize[0]}" height="${f.rotationSize[1]}" loading="lazy" alt="[^"]{200,}">`));
+  for (const text of ['<h3>The working woodlot keeps working</h3>', '75 hectares stay in production and about 1.25 hectares are harvested each year', 'that is 450 cubic metres a year, against 600 if every hectare were worked', 'These are example figures; <a href="/why/#rotation">set your own</a>.', 'Each age is drawn by rule, not from growth measurements, and no shelter effect is drawn.', 'Whether a retained corridor changes the growth of the forest stands beside it has not been measured.']) assert.ok(h.includes(text), text);
+  assert.throws(() => checkForest({...f, rotationAlt: ''}), /rotation drawing needs its size/);
+  assert.doesNotMatch(k, /The working woodlot keeps working/);
+  assert.deepEqual(f.states.map(s => s.basis), ['record', 'inventory', 'scenario']);
+  // by hand from the source table (Thompson and others 2013, Table 3, Adirondack-New England Mixed Forest):
+  // beech 30.3 then 9.9; maple 12.2 then 32.4; spruce 15.4 then 6.6. The table rounds to whole percent.
+  assert.match(h, /<tr><th scope="row">Beech<\/th><td>30<\/td><td>10<\/td><td>14<\/td><\/tr>/);
+  assert.match(h, /<tr><th scope="row">Maples<\/th><td>12<\/td><td>32<\/td><td>36<\/td><\/tr>/);
+  assert.match(h, /<tr><th scope="row">Spruces<\/th><td>15<\/td><td>7<\/td><td>3<\/td><\/tr>/);
+  assert.match(h, /<tr><th scope="row">White pine<\/th><td>\u2013<\/td><td>\u2013<\/td><td>5<\/td><\/tr>/);
+  for (const s of f.states) assert.ok(Math.abs(Object.values(s.mix).reduce((a, b) => a + b, 0) - 100) <= 0.6, s.key);
+  // what is not known is said: the scenario's shares are ours, beech is the unknown, sources read by abstract are marked
+  for (const text of ['The third state is a scenario with shares we chose.', 'covers the southeast of the state, not this watershed, and gives directions, not these shares.', 'In Vermont\'s own 97 surveyed towns beech was 36%', 'Beech is the largest unknown', 'Tree sizes, dead trees and logs in the drawing are drawn by rule, not measured.']) assert.ok(h.includes(text), text);
+  assert.equal((h.match(/\(not read in full\)/g) ?? []).length, f.sources.filter(s => s.read !== 'full').length);
+  assert.equal(f.sources.filter(s => s.read !== 'full').length, 5);
+  assert.doesNotMatch(h, /species (will|do) move|genes (will )?(move|flow) along/i);
+  // the design without the research says so and shows no drawing
+  assert.ok(k.includes('<h2>What grows old here</h2>\n<p>Not yet researched for this bioregion.'));
+  assert.doesNotMatch(k, /forest-figure|forest-table/);
+  // each fault is refused for its own reason
+  const bad = change => () => checkForest({...f, ...change});
+  assert.throws(bad({bioregion: ' '}), /bioregion/);
+  assert.throws(bad({states: [f.states[1], f.states[0], f.states[2]]}), /recorded past/);
+  assert.throws(bad({states: [f.states[0], f.states[1]]}), /recorded past/);
+  assert.throws(bad({states: [f.states[0], f.states[1], {...f.states[2], note: 'forecast'}]}), /called a scenario/);
+  assert.throws(bad({states: [{...f.states[0], mix: {...f.states[0].mix, beech: 50}}, f.states[1], f.states[2]]}), /sum to 100/);
+  assert.throws(bad({states: [{...f.states[0], sources: ['nobody1900']}, f.states[1], f.states[2]]}), /sources that are listed/);
+  assert.throws(bad({sources: [{...f.sources[0], read: 'skimmed'}]}), /how it was read/);
+  assert.throws(bad({limits: []}), /limits/);
+  assert.throws(() => checkDesign({...mad, forest: {...f, bioregion: ''}}), /Design mad-river: the forest research names no bioregion/);
+  // the private file carries the research without any address
+  assert.doesNotMatch(forestSection(mad, x => x, false), /https?:\/\/|href=/);
+  // the method is written down and names the owner's three questions
+  // (the site's container build has only apps/site, so the repository's docs are checked where they exist)
+  const doc = await readFile(path.join(root, '..', '..', 'docs', 'FOREST_TRAJECTORY.md'), 'utf8').catch(() => null);
+  if (doc !== null) for (const text of ['what the traditional old-growth', 'in light of climate change', 'second old growth', 'It is\n   always labelled a scenario']) assert.ok(doc.includes(text), text);
+});
+
+
+test('DS6, LI1 to LI5: an income comparison is the place\'s own, sourced, and says what it is not', async () => {
+  const {checkIncome, incomeSection} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const h = html['designs/mad-river/index.html'];
+  const sec = h.match(/<section class="land-income">[\s\S]*?<\/section>/)?.[0];
+  assert.ok(sec, 'the Mad River page carries the comparison');
+  assert.match(sec, /not an offer, a valuation or a forecast of income/);
+  assert.match(sec, /Per acre, in today's dollars, not discounted/);
+  assert.match(sec, /our assumption/);
+  assert.match(sec, /a forecast/);
+  assert.doesNotMatch(sec, /guarantee|will earn|you will|per month|subscribe|buy now|checkout/i);
+  const r = d.income.results.runningTotal['60'];
+  assert.ok(sec.includes(`$${r.creditsToday}`) && sec.includes('$1,170'), 'the page prints the results of the tool');
+  assert.ok(r.creditsToday < r.timberMid, 'the page does not hide that carbon earns less than timber at current prices');
+  assert.ok(!html['designs/flint-hills/index.html'].includes('land-income'), 'a design with no income block shows none');
+  assert.equal(incomeSection({}, x => x), '');
+  // LI1: an input with no source, or no results, is refused.
+  const bad = structuredClone(d.income); bad.inputs.creditPrice.sources = [];
+  assert.throws(() => checkIncome(bad), /names no listed source/);
+  const bare = structuredClone(d.income); delete bare.results;
+  assert.throws(() => checkIncome(bare), /land_income/);
+});
+
+
+test('DS7: checks by other software carry their date, agree as closely as the page says, and say what was not checked', async () => {
+  const {checkChecks, checksSection, checkDesign} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const h = html['designs/mad-river/index.html'];
+  const sec = h.match(/<section class="design-checks" id="checks">[\s\S]*?<\/section>/)?.[0];
+  assert.ok(sec, 'the Mad River page carries its checks');
+  assert.match(sec, /These checks were run on 26 December 2026/);
+  assert.match(sec, /6,642 of 11,814 ha/);
+  assert.match(sec, /6,593 to 6,630 of 11,813 ha/);
+  assert.match(sec, /All 5 agree within 1%/);
+  assert.match(sec, /What the checks do not settle/);
+  assert.match(sec, /Not yet checked/);
+  assert.match(sec, /94%/);
+  assert.doesNotMatch(sec, /\$\d/);
+  assert.ok(h.indexOf('id="checks"') < h.indexOf('What it does not show'), 'the checks come before the limits');
+  assert.ok(!html['designs/flint-hills/index.html'].includes('design-checks'), 'a design with no checks shows none');
+  assert.equal(checksSection({}), '');
+  assert.match(html['index.html'], /href="\/designs\/mad-river\/#checks"/);
+  const c = d.checks;
+  assert.throws(() => checkChecks({...c, read: ''}), /date they were run/);
+  assert.throws(() => checkChecks({...c, notDone: []}), /what was not checked/);
+  assert.throws(() => checkChecks({...c, connected: {...c.connected, rows: c.connected.rows.slice(0, 1)}}), /at least one other method/);
+  const far = structuredClone(c); far.connected.rows[2].todayHa = 7000;
+  assert.throws(() => checkChecks(far), /cannot say they agree/);
+  const big = structuredClone(c); big.connected.rows[1].todayHa = 12000; big.connected.rows[1].todayAreaHa = 11814;
+  assert.throws(() => checkChecks(big), /no larger than the area/);
+  assert.match(sec, /Whose land it is/);
+  assert.match(sec, /U\.S\. Forest Service \(Green Mountain National Forest\)<\/th><td>5,637 ha<\/td><td>1,216 ha/);
+  assert.match(sec, /11,852 of 37,297 ha/);
+  const short = structuredClone(c); short.land.rows.pop();
+  assert.throws(() => checkChecks(short), /add up to the listed total/);
+  const over = structuredClone(c); over.land.rows[0].planHa = 9000;
+  assert.throws(() => checkChecks(over), /no more plan than land/);
+  const other = structuredClone(d); other.checks.connected.rows[0].todayHa = 6641;
+  assert.throws(() => checkDesign(other), /must be the connected area the design states/);
+});
+
+
+test('GV5, DS5: a ground view is drawn against the place\'s own skyline, or not at all', async () => {
+  const {checkForest} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const sc = d.forest.scenery;
+  assert.ok(sc.skyline.length >= 12 && sc.shoulder.length === sc.skyline.length && sc.high > sc.low);
+  assert.match(sc.view, /elevation data/);
+  assert.ok(html['designs/mad-river/index.html'].includes(sc.view.split(';')[0]), 'the page says where the view looks');
+  const none = structuredClone(d.forest); delete none.scenery;
+  assert.throws(() => checkForest(none), /scenery/);
+  const tool = await readFile(path.join(dist, '..', 'tools', 'ground_view.py'), 'utf8');
+  assert.match(tool, /GV5/);
+});
+
+
+test('LI6: ecological services are listed by whether anyone pays them, and nothing unpaid carries a rate', async () => {
+  const {checkIncome} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const sec = html['designs/mad-river/index.html'].match(/<section class="land-income">[\s\S]*?<\/section>/)[0];
+  assert.match(sec, /<h3>Payments for ecological services<\/h3>/);
+  assert.match(sec, /Nothing is paid today for these services on a forest corridor acre, so none is counted above\./);
+  assert.match(sec, /the figure is the size of the gap, not a price anyone has offered/);
+  const sv = d.income.results.services, r = d.income.results.runningTotal['60'];
+  // Hand check: the gap is average timber less carbon credits at today's price, spread over the horizon.
+  assert.equal(sv.gapOverHorizon, r.timberMid - r.creditsToday);
+  assert.equal(sv.neededPerAcreYear, Math.round((r.timberMid - r.creditsToday) / 60 * 10) / 10);
+  assert.ok(sec.includes(`about $${sv.neededPerAcreYear} an acre a year`));
+  assert.equal(sv.paidTodayHigh, 0, 'a farmland payment is not counted on a forest acre');
+  const made = structuredClone(d.income); made.services.find(v => v.status === 'not paid today').low = 10;
+  assert.throws(() => checkIncome(made), /carries no rate/);
+  const bare = structuredClone(d.income); bare.services[0].sources = [];
+  assert.throws(() => checkIncome(bare), /names no listed source/);
+});
+
+
+test('LI7: the premium target follows from the place\'s own figures and a stated margin, and is called a goal', async () => {
+  const {checkIncome} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const sec = html['designs/mad-river/index.html'].match(/<section class="land-income">[\s\S]*?<\/section>/)[0];
+  const p = d.income.results.premium, r = d.income.results.runningTotal['60'];
+  // Hand check: target = average timber x (1 + margin) less carbon credits at today's price, over the horizon.
+  // (within a dollar: the tool works from unrounded totals, the page prints rounded ones)
+  assert.ok(Math.abs(p.targetOverHorizon - (r.timberMid * (1 + d.income.premiumMargin.value) - r.creditsToday)) <= 1);
+  assert.equal(p.targetPerAcreYear, Math.round(p.targetOverHorizon / 60 * 10) / 10);
+  assert.ok(Math.abs(p.reservedAcreTotal - (r.creditsToday + p.targetOverHorizon)) <= 1);
+  assert.ok(p.reservedAcreTotal > p.workingAcreTotal, 'with the target met, the reserved acre out-earns the working acre');
+  assert.ok(sec.includes(`$${p.targetPerAcreYear.toFixed(2)} an acre a year`));
+  assert.match(sec, /It is not a price, a valuation of any land, or a payment anyone has agreed to make\./);
+  assert.match(sec, /margin over timber is our assumption/);
+  const bad = structuredClone(d.income); bad.premiumMargin.basis = 'measured';
+  assert.throws(() => checkIncome(bad), /marked as an assumption/);
+});
+
+test('LI8: the page says what closes the gap, names the biodiversity score, and prices nothing', async () => {
+  const {checkIncome} = await import('../scripts/design-page.mjs');
+  const d = JSON.parse(await readFile(path.join(dist, '..', 'designs', 'mad-river.json'), 'utf8'));
+  const sec = html['designs/mad-river/index.html'].match(/<section class="land-income">[\s\S]*?<\/section>/)[0];
+  const b = d.income.bridge;
+  assert.match(sec, /id="closing-the-gap"/);
+  for (const word of ['Connected', 'Biodiversity score', 'Held']) assert.ok(sec.includes(`<th scope="row">${word}</th>`), word);
+  assert.match(sec, /kinds of species recorded, plant growth, and the height of the canopy/);
+  const {incomeSection} = await import('../scripts/design-page.mjs');
+  // measured here: the number comes with its rule, its parts, reference places read the same way, and its limits
+  assert.equal(b.score.status, 'measured');
+  assert.ok(sec.includes(`<strong>${b.score.value} of 100</strong>`));
+  for (const q of b.score.references) assert.ok(sec.includes(`${q.place} ${q.value}`), q.place);
+  for (const q of b.score.parts) assert.ok(sec.includes(`${q.name.toLowerCase()} ${q.value.toFixed(2)}`), q.name);
+  assert.ok(sec.includes(b.score.limits.replace(/'/g, '&#39;')) || sec.includes(b.score.limits), 'the limits are printed whole');
+  assert.match(b.score.limits, /no one outside Viridis has reviewed it/);
+  // hand check: the weights add up to 1 and the score is the weighted sum of the parts
+  assert.ok(Math.abs(b.score.parts.reduce((t, q) => t + q.weight, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(100 * b.score.parts.reduce((t, q) => t + q.weight * q.value, 0) - b.score.value) <= 1, 'the parts add up to the score');
+  const off = structuredClone(d.income); off.bridge.score.value = b.score.value + 5;
+  assert.throws(() => checkIncome(off), /weighted sum of its parts/);
+  const heavy = structuredClone(d.income); heavy.bridge.score.parts[0].weight += 0.1;
+  assert.throws(() => checkIncome(heavy), /weights of the parts/);
+  // not measured: no number is printed
+  const un = structuredClone(d); Object.assign(un.income.bridge.score, {status: 'not yet measured'}); for (const k of ['value', 'read', 'rule', 'parts', 'references', 'limits']) delete un.income.bridge.score[k];
+  assert.match(incomeSection(un, x => x), /Not yet measured here\./, 'a score that has not been measured is not given a number');
+  const noLimits = structuredClone(d.income); delete noLimits.bridge.score.limits;
+  assert.throws(() => checkIncome(noLimits), /needs its rule and its limits/);
+  const noRef = structuredClone(d.income); noRef.bridge.score.references = [];
+  assert.throws(() => checkIncome(noRef), /beside at least one reference place/);
+  assert.match(sec, /We state what was measured; the funder decides what it pays\./);
+  assert.match(sec, /nothing on this page is a price or an offer/);
+  assert.match(sec, /does not establish that species move along a corridor, that reserved ground is old, or any carbon outcome/);
+  assert.doesNotMatch(sec.replace(/<[^>]+>/g, ' '), /D-Score(?! biodiversity index)|complexity-ha/, 'the research name appears only in the source line');
+  // connected area can never exceed the area it is measured on
+  assert.ok(b.connected.todayHa <= b.connected.todayAreaHa && b.connected.withPlanHa <= b.connected.withPlanAreaHa && b.connected.withPlanHa > b.connected.todayHa);
+  const over = structuredClone(d.income); over.bridge.connected.todayHa = over.bridge.connected.todayAreaHa + 1;
+  assert.throws(() => checkIncome(over), /can never exceed the area/);
+  const made = structuredClone(d.income); made.bridge.score.status = 'not yet measured';
+  assert.throws(() => checkIncome(made), /not yet measured carries no value/);
+  const noTarget = structuredClone(d.income); delete noTarget.results.premium;
+  assert.throws(() => checkIncome(noTarget), /needs a premium target|prints the premium target/);
+  // the prairie design has no bridge and is not given one
+  assert.doesNotMatch(html['designs/flint-hills/index.html'], /closing-the-gap/);
+});
+
+test('the home page tells the design from the ground up: streamside, woodlot, forest and the layout rule, each within what is known', () => {
+  const h = html['index.html'];
+  const g = h.slice(h.indexOf('<section id="ground">'), h.indexOf('<section id="scales">'));
+  assert.deepEqual([...g.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['One streamside', 'One woodlot, through a rotation', 'The forest the corridor grows into', 'How the network is laid out']);
+  // the three drawings are the Mad River design's own, each with a full description and its size
+  for (const [file, w, hgt] of [['mad-river-section.png', 2628, 513], ['mad-river-rotation.jpg', 1600, 1258], ['mad-river-forest.png', 1747, 856]])
+    assert.match(g, new RegExp(`<img src="/img/${file.replace('.', '\\.')}" width="${w}" height="${hgt}" loading="lazy" alt="[^"]{150,}">`), file);
+  // the wide side view scrolls inside its own frame and can be reached by keyboard
+  assert.match(g, /<div class="wide-scroll" role="region" aria-label="[^"]+" tabindex="0"><img src="\/img\/mad-river-section\.png"/);
+  // the diagram: described for a reader who cannot see it, keyed one to seven, and called a diagram
+  assert.match(g, /<svg class="layout-svg" viewBox="0 0 480 372" role="img" aria-labelledby="layout-title layout-desc">/);
+  assert.match(g, /<desc id="layout-desc">[^<]{300,}<\/desc>/);
+  assert.equal((g.match(/<ol class="layout-key">([\s\S]*?)<\/ol>/)[1].match(/<li>/g) ?? []).length, 7);
+  assert.deepEqual([...g.slice(g.indexOf('<g class="lay-num">')).matchAll(/<text[^>]*>(\d)<\/text>/g)].map(m => m[1]), ['1', '2', '3', '4', '5', '6', '7']);
+  assert.match(g, /A diagram, not a map: widths are to one scale, the streams are invented\./);
+  assert.doesNotMatch(g, /style=/, 'no inline style: the page policy would drop it');
+  // the widths are the standard, version 1, and the same on the design page
+  assert.match(g, /a corridor 115 m across\.<\/li>\n<li><strong>Second-order streams:<\/strong> 140 m\.<\/li>\n<li><strong>Third and fourth order:<\/strong> 180 m\.<\/li>\n<li><strong>Fifth order and larger:<\/strong> 220 m\./);
+  assert.match(g, /a floor drawn from published guidance, not tuned to any one valley/);
+  // what is drawn by rule, what is a scenario and what is unmeasured are all said beside the drawings
+  assert.match(g, /Stand ages and tree sizes are drawn by rule, not measured\./);
+  assert.match(g, /<span class="narrow-only">Swipe sideways to walk across\. <\/span>/, 'a phone reader is told the side view scrolls');
+  assert.match(g, /no shelter effect is drawn/);
+  assert.match(g, /Whether a retained corridor changes the growth of the stands beside it has not been measured\./);
+  assert.match(g, /The first two states are measured; the last is one scenario, not a forecast\./);
+  assert.match(g, /it is not evidence that any species moves along these lines/);
+  // the example arithmetic matches the design page: a quarter kept, 60 years, 100 hectares
+  assert.match(g, /75 hectares stay in production and about 1\.25 hectares are harvested each year/);
 });

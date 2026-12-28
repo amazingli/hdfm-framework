@@ -10,6 +10,11 @@ scripts: /js/open.js
 <p class="eyebrow">Design Studio</p>
 <h1>Open your own landscape</h1>
 <p class="lede">Open a Landscape Package for your own land and run the same engine the studio runs on its example. The file is read by this page, in your browser. It is not uploaded: the site's security policy lets its scripts send nothing anywhere.</p>
+<details class="plain-words" open>
+<summary>What is this page for?</summary>
+<p>The <a href="/studio/">Design Studio</a> shows the idea on a made-up valley. This page runs the same checks on a real place. It needs a map of that place in one file, called a <strong>Landscape Package</strong>: where the old forest is, which forest is kept standing, the streams, roads and property lines.</p>
+<p><strong>No such file?</strong> Most people do not have one. Press one of the examples under "Open a file" to see what the page does. To start on land of your own, <a href="https://vergecommon.com/try">draw your woods on VergeCommon</a>, which needs no account and no file. <a href="/#new-here">The idea and the words, in one minute.</a></p>
+</details>
 </section>
 
 <section id="open" class="studio" aria-label="Open your own landscape">
@@ -17,9 +22,16 @@ scripts: /js/open.js
 
 <div class="studio-controls">
 <h2 class="panel-title">1. Open a file</h2>
+<div class="arrival" id="o-arrival" role="status" hidden>
+<p id="o-arrival-note"></p>
+<div class="presets" id="o-arrival-choice">
+<button type="button" id="o-arrival-open">Open it</button>
+<button type="button" id="o-arrival-leave">No, leave it</button>
+</div>
+</div>
 <label for="o-file">A Landscape Package (.json), or an elevation grid (.asc)</label>
 <input type="file" id="o-file" accept=".json,.geojson,.asc,.txt,application/json,application/geo+json,text/plain">
-<p class="hint">Or drop the file on the map. Packages from the mapping workspace, VergeCommon and the agent server open as they are. With nothing mapped yet, open an elevation grid (Esri ASCII, in WGS84 degrees) and the engine finds the streams, ridges and saddles itself.</p>
+<p class="hint">Or drop the file on the map. A field app or site that opened this page can also hand it a file directly; you are asked before it opens. Packages from the mapping workspace, VergeCommon and the agent server open as they are. With nothing mapped yet, open an elevation grid (Esri ASCII, in WGS84 degrees) and the engine finds the streams, ridges and saddles itself.</p>
 <p class="hint" id="o-examples-label">No file to hand? Open a fictional one, on any kind of ground:</p>
 <div class="presets" id="o-examples" aria-labelledby="o-examples-label"></div>
 <dl class="file-facts" id="o-facts" hidden></dl>
@@ -199,6 +211,6 @@ scripts: /js/open.js
 <div class="card"><p class="chip live">Available, experimental</p><h3>Finds the lines from elevation</h3><p>Open an elevation grid for ground nobody has mapped and the engine reads the streams and their order, the ridge lines and the saddle links off the terrain. Sketch the core areas you want joined and the check runs. On real Vermont ground its streams match about three quarters of the mapped stream length; <a href="/method/#terrain">see the comparison</a>.</p></div>
 <div class="card planned"><p class="chip planned">Planned</p><h3>Roads, parcels and imagery</h3><p>Roads, water and ownership still come from a file: this page shows no aerial imagery and does not draw them. Map them in the <a href="https://github.com/jdhart81/hdfm-framework/tree/main/web">mapping workspace</a> or any GIS and open the package here.</p></div>
 </div>
-<p class="small">Your file stays on your device. Keep real landowner data out of public issue trackers and shared links: this page puts nothing about your file in its address. Want a reviewed check on a real ownership? <a href="https://viridisconservation.com/organizations">Bring a landscape to Viridis.</a></p>
+<p class="small">Your file stays on your device. Keep real landowner data out of public issue trackers and shared links: this page puts nothing about your file in its address. Want a reviewed check on a real ownership? <a href="/mapping/">See the mapping service.</a></p>
 </section>
 </main>

@@ -656,6 +656,9 @@ select{width:100%;padding:.4rem;margin-top:.3rem;border:1px solid var(--rule);ba
 .studio-controls h2.panel-title{font-family:var(--display);font-stretch:100%;font-weight:800;font-size:1.02rem;letter-spacing:0;margin:1.1rem 0 .5rem;line-height:1.2;max-width:none}
 .studio-controls h2.panel-title:first-child{margin-top:0}
 .open-grid input[type=file]{width:100%;font:inherit;font-size:.86rem;margin:.2rem 0 .4rem}
+.arrival{border:2px solid var(--moss);border-radius:2px;padding:.7rem .8rem;margin:0 0 .9rem;overflow-wrap:anywhere}
+.arrival p{margin:0}
+.arrival .presets[hidden]{display:none}
 .file-facts{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.15rem .6rem;margin:.7rem 0 0;font-size:.84rem;line-height:1.4;border-top:1px solid var(--rule);padding-top:.6rem}
 .file-facts dt{font-family:var(--display);font-stretch:85%;color:var(--muted)}
 .file-facts dd{margin:0;overflow-wrap:anywhere}
@@ -787,3 +790,133 @@ select{width:100%;padding:.4rem;margin-top:.3rem;border:1px solid var(--rule);ba
 .handoff ol{margin:.6rem 0;padding-left:1.3rem}
 .handoff li{margin:.25rem 0}
 @media print{.handoff{display:none}}
+.plain-words{margin:1rem 0 0;padding:.8rem 1.1rem;border:1px solid var(--rule);border-radius:6px;background:rgba(255,255,255,.55);max-width:62rem}
+.plain-words summary{cursor:pointer;font-weight:600}
+.plain-words p{margin:.6rem 0 0;max-width:none}
+@media print{.plain-words{display:none}}
+
+/* The landscape page (/landscape/) */
+.landscape-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2rem;align-items:start;margin-top:1.5rem}
+.landscape-map{margin:0;background:var(--paper);border:1px solid var(--rule);padding:.75rem}
+.landscape-map svg{display:block;width:100%}
+.landscape-map figcaption{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-family:var(--display);font-stretch:85%;font-size:.85rem;color:var(--muted);padding-top:.6rem}
+.landscape-map .key::before{content:"";display:inline-block;width:1.1rem;height:.55rem;margin-right:.35rem;vertical-align:middle}
+.landscape-map .key-plan::before{background:var(--lichen);border:1px solid var(--moss)}
+.landscape-map .key-stream::before{border-top:2px solid var(--stream);height:0}
+.landscape-map .key-woodlot::before{border:1px dashed var(--muted)}
+.landscape-map .key-loop::before{border-top:3px solid var(--gold);height:0}
+.landscape-map .key-tie::before{border-top:3px solid var(--flag);height:0}
+.l-woodlots path{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.l-plan path{fill:var(--lichen);stroke:var(--moss);stroke-width:.75;fill-opacity:.85}
+.l-streams path{fill:none;stroke:var(--stream);stroke-width:1.6;stroke-linecap:round}
+.l-loops path{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round}
+.l-patch path{fill:var(--moss);fill-opacity:.55;stroke:var(--hemlock);stroke-width:1}
+.l-ties path{fill:none;stroke:var(--flag);stroke-width:3;stroke-linecap:round}
+.l-ties path.second{stroke-dasharray:6 5}
+.landscape-map [hidden]{display:none}
+.landscape-layers{border:1px solid var(--rule);padding:.75rem 1rem;margin:0 0 1rem;font-family:var(--display);font-stretch:92%;font-size:1rem}
+.landscape-layers label{display:block;margin:.2rem 0}
+.landscape-facts{margin:0}
+.landscape-facts div{border-top:1px solid var(--rule);padding:.7rem 0}
+.landscape-facts dt{font-family:var(--display);font-weight:700;font-size:.95rem}
+.landscape-facts dd{margin:.15rem 0 0}
+@media (max-width:820px){.landscape-grid{grid-template-columns:1fr}}
+
+/* The mapping service page (/mapping/) and its 3D valley model */
+.valley-frame{position:relative;aspect-ratio:16/11;background:linear-gradient(#eef0e6,#f7f6f1);border:1px solid var(--rule);overflow:hidden;margin-top:1.25rem}
+.valley-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.valley-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.valley-frame canvas:active{cursor:grabbing}
+.valley-frame [hidden]{display:none}
+.valley-controls{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;padding:.6rem 0;font-family:var(--display);font-stretch:92%}
+.valley-controls[hidden]{display:none}
+.valley-buttons{display:flex;gap:.4rem}
+.valley-buttons button{font:inherit;font-size:1.1rem;line-height:1;width:2.4rem;height:2.4rem;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.valley-buttons button:hover{border-color:var(--moss)}
+.valley-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;margin:1.25rem 0}
+.valley-facts dt{font-family:var(--display);font-weight:800;font-size:1.9rem;color:var(--moss);line-height:1.1}
+.valley-facts dd{margin:.25rem 0 0;font-size:.95rem}
+.price-cards .chip{font-size:1.05rem}
+@media (max-width:820px){.valley-frame{aspect-ratio:4/5}.valley-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Home: the real valley, and a header that stays short on a phone */
+#valley{align-items:center}
+.valley-thumb{display:block;border:1px solid var(--rule);background:var(--paper);max-height:34rem;overflow:hidden}
+.valley-thumb img{display:block;width:100%;height:auto}
+.valley-facts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:860px){.valley-thumb{max-height:26rem}}
+@media (max-width:640px){
+  .site-head{padding-block:.6rem;gap:.35rem 1rem}
+  .site-head nav{gap:.15rem .95rem}
+  .site-head nav a{font-size:.92rem}
+  .site-head nav a.nav-cta{padding:.3rem .7rem}
+}
+
+.eyebrow.mission{color:var(--moss);font-size:.95rem;margin-bottom:.6rem}
+
+/* /why/#rotation: a woodlot worked on rotation, and the shelter a spine casts */
+.rot-map{display:block;width:100%;background:#f4f1e6;border:1px solid var(--rule)}
+.rot-map .stand{stroke:#8fa37c;stroke-width:1}
+.rot-map .stand.cut{stroke:var(--flag);stroke-width:2.5;stroke-dasharray:5 3}
+.rot-map .age{font-family:var(--display);font-stretch:85%;font-size:11px;text-anchor:middle;fill:var(--ink)}
+.rot-map .spine{fill:var(--hemlock)}
+.rot-map .spine-label{font-family:var(--display);font-stretch:85%;font-size:11px;font-weight:650;text-anchor:middle;fill:var(--hemlock)}
+.rot-year{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:.75rem 0;font-family:var(--display);font-stretch:92%}
+.rot-year input{flex:1 1 10rem}
+.rot-year output{font-weight:700;min-width:4.5rem;display:inline-block}
+.shelter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,3vw,3rem);align-items:center;margin:2.5rem 0 1rem}
+.rot-shelter{display:block;width:100%;background:var(--paper);border:1px solid var(--rule)}
+.rot-shelter .ground{stroke:var(--ink);stroke-width:1.5}
+.rot-shelter .tree{fill:var(--hemlock)}
+.rot-shelter .wind{fill:none;stroke:var(--stream);stroke-width:2;stroke-dasharray:6 4}
+.rot-shelter .zone.strong{fill:var(--moss)}.rot-shelter .zone.weak{fill:var(--lichen)}.rot-shelter .zone.upwind{fill:var(--lichen)}
+.rot-shelter .label{font-family:var(--display);font-stretch:85%;font-size:9.5px;fill:var(--ink)}
+.rot-shelter .label.mid{text-anchor:middle}
+@media (max-width:860px){.shelter{grid-template-columns:1fr}}
+/* Design pages (scripts/design-page.mjs) */
+.design-status{font-family:var(--display);font-stretch:92%;font-size:.95rem;margin:.4rem 0 .8rem}
+.design-status .chip{margin-right:.4rem}
+.design-limits{padding-left:1.2rem}
+.design-limits li{margin:.3rem 0}
+.design-cards .valley-thumb{margin-bottom:.8rem;max-height:22rem}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:720px){.cards.two{grid-template-columns:1fr}}
+.forest-figure{margin:1rem 0}
+.forest-figure img{width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+.forest-figure figcaption{font-size:.9rem;color:var(--muted,#4b5a52);margin-top:.4rem}
+.forest-table{border-collapse:collapse;margin:1rem 0;font-family:var(--display);font-size:.95rem}
+.forest-table caption{text-align:left;font-weight:700;padding-bottom:.4rem}
+.forest-table th,.forest-table td{padding:.3rem .8rem;border-bottom:1px solid var(--rule);text-align:right;vertical-align:bottom}
+.forest-table th[scope=row],.forest-table thead th:first-child{text-align:left}
+.forest-table thead span{font-weight:400;font-size:.8rem}
+.forest-table td.note{text-align:left;font-size:.85rem;max-width:26rem}
+.forest-table.words td{text-align:left;vertical-align:top;font-variant-numeric:normal}.forest-table.words th[scope=row]{vertical-align:top;white-space:nowrap}.forest-table.words thead th{text-align:left}.forest-table.words{min-width:36rem}
+.forest-table.words.wrap th[scope=row]{white-space:normal;min-width:11rem;max-width:22rem}.forest-table.words.wrap{min-width:32rem}
+
+/* Home page: the design from the ground up (one streamside, one woodlot, the forest, the layout rule). */
+.ground-step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(1.25rem,3vw,3rem);align-items:start;padding:clamp(1.5rem,3vw,2.5rem) 0;border-top:1px solid var(--rule)}
+.ground-step:first-of-type{margin-top:1.5rem}
+.ground-words h3{margin:.4rem 0 .5rem}
+.ground-figure{margin:0;min-width:0}
+.ground-figure img,.layout-svg{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+.ground-figure figcaption{font-size:.9rem;color:var(--muted);margin-top:.4rem}
+.wide-scroll{overflow-x:auto}
+.wide-scroll:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wide-scroll img{min-width:56rem}
+.layout-key{margin:.8rem 0;padding-left:1.4rem}
+.layout-key li{margin:.15rem 0}
+.lay-ground{fill:#f4f6ee}
+.lay-core{fill:#dfe8cf;stroke:#b7c79d;stroke-width:1}
+.lay-band path{fill:none;stroke:#5e8a48;stroke-opacity:.6;stroke-linecap:round}
+.lay-band .w1{stroke-width:11.5}.lay-band .w2{stroke-width:14}.lay-band .w3{stroke-width:18}.lay-band .w4{stroke-width:22}
+.lay-stream{fill:none;stroke:var(--stream);stroke-width:1.6;stroke-linecap:round}
+.lay-road{fill:none;stroke:#8a8f8a;stroke-width:3}
+.lay-break{fill:none;stroke:var(--flag);stroke-width:3.5;stroke-linecap:round}
+.lay-link{fill:none;stroke:#b8860b;stroke-width:5;stroke-dasharray:7 5;stroke-linecap:round}
+.lay-num circle{fill:var(--hemlock)}
+.lay-num text{fill:#fff;font-family:var(--display);font-weight:700;font-size:17px;text-anchor:middle}
+.ground-step.wide{grid-template-columns:1fr;gap:1rem}
+.ground-step.wide .ground-words{max-width:44rem}
+@media (max-width:860px){.ground-step{grid-template-columns:1fr}}
+.narrow-only{display:none}
+@media (max-width:860px){.narrow-only{display:inline}}

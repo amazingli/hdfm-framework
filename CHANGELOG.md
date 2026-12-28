@@ -5,6 +5,143 @@
 - `@viridisconservation/dfm-core` 0.4.0 was published to npm on 19 December 2026. The registry tarball has the SHA-256 both sites pin (`bbfda240...e226`).
 - dfm-mcp 0.2.0 depends on it and adds four read-only tools: `propose_loops`, `owner_shares`, `commitment_terms` and `lines_from_elevation`. Each relays the engine's result unchanged (tests compare against a direct engine call). 20 tests. Not yet published to npm or the MCP registry.
 
+## dfm-core 0.4.17: connected area
+
+A reserve of 100 ha in one block and 100 ha in twenty scattered pieces are the same area and not the same thing. `connectedArea` gives the equivalent connected area: the size of one unbroken patch that would be as well joined as the patches given (Saura and Pascual-Hortal 2007; Saura and others 2011). `connectedAreaChange` gives the same measure before and after a change.
+
+- A patch is an id and hectares, with an optional condition. A link is a corridor that passes the corridor check (`joined`), a stated probability, or a gap passed through a kernel that is echoed back. Two patches are as well joined as their best path. Rules CA1 to CA7 in `src/connected.mjs`.
+- Ten tests on patches small enough to work by hand: 3 ha and 4 ha apart score 5, joined 7; twenty 5 ha pieces score 22.4 ha, and 110 ha once a 10 ha corridor joins them.
+- It gives the same answer as `vef-method/0.1.0` in viridis-eco-funding on that package's woodland example (11.981 ha), and on the Mad River watershed's protected land (6,641.891 ha today in 83 units; 18,253.436 ha with the design's corridor reserved, a hypothetical).
+- Structure only: it does not show that any plant or animal moves along a link. Nothing else in the engine changed.
+
+## dfm-core 0.4.16: a whole watershed runs
+
+Found on the first whole watershed run (the Mad River, Vermont: 372 km2, 1,152 stream lines). Two faults, neither a change to any rule or result on smaller ground.
+
+- **The landscape plan failed** with "Unable to complete output ring": uniting 1,152 corridors in one pass hit a known weakness of polygon clipping where many rounded corridor ends meet. A union that fails in one pass is now made by halves (rule GU1 in `src/geo.mjs`), and each operation retries on a 1 cm grid after the 1 mm grid. The result covers the same ground; a pair that still fails still fails.
+- **The loop design refused** with "Use at most 2000 features": it drafted every candidate link in one draft. Candidates are now drafted in batches of 1,500 (rule LD5b); a candidate's corridor depends on that candidate alone, and a test shows batches give the same design.
+
+On that watershed (test widths, development machine): the plan is 9,081 of 37,205 ha, 24.4%, in 23 s; the loop design with 634 public road lines takes it to 25.0% with 138 links (35.4 km), none across a public road, in 26 s.
+
+## dfm-core 0.4.15: a change that cuts nothing off no longer fails the landscape plan
+
+- Fixed: `landscapePlan` with an owner's change failed with "Cannot read properties of null (reading 'bbox')" when the change cut nothing off upstream: a headwater branch switched off on a parcel, or any change with no branch hanging above it. The fault came in with 0.4.6, which worked out the cut-off ground locally and measured an empty shape. A change that does cut branches off was not affected, which is the only case the tests had.
+- Hand-checked (`test/landscape.test.mjs`): the headwater V switched off on the one parcel it crosses removes 1.85 ha there (80 m by 200 m and a half-disc end), cuts off nothing, and joined = plan - removed.
+
+## dfm-core 0.4.14: coreJoins carries the core account
+
+- `coreJoins` returns `account`, the summary `coreAccount` gives for the same input (corridor inside and between cores, cores reached), so a caller that wants both runs the plan once. Nothing else changes.
+
+## dfm-core 0.4.13: cores are read inside the landscape, and the Moretown figures corrected
+
+- Changed: `coreJoins` and `crossingPlaces` read cores only inside `input.landscape` when one is given (rule CL1 in `src/cores.mjs`). Before, a core that ran past the area the roads and streams cover could give a gap or a place out there, reported as crossing no road only because no road was given there.
+- Correction to the Moretown figures in the two entries below, which were measured without that rule. Inside the rectangle the roads cover: six links (0.6 km, gaps of 36 to 174 m) still make the 20 habitat blocks one group, and all six cross a road, one of them a state highway. 26 pairs of blocks come within 150 m of each other, with 71 places: 12 where a stream passes and 59 narrow gaps. 5 places cross no mapped road; 13 are on a state highway.
+
+## dfm-core 0.4.12: crossing places, where along a shared boundary two cores could be joined
+
+- New: `crossingPlaces(input, options)` (`dfm-crossing-places-0.1.0`; rules CP1 to CP4 in `src/cores.mjs`). For every two cores that come within `maxGapM` (default 150 m) of each other it lists the places a join could be made: stream places, where a mapped stream leaves one core and enters the other (the water already passes there), and gap places, where the outlines come close, narrowest first and at least `spacingM` apart. Each place carries a point, its length and the barriers on it; within a pair, fewest barriers first, then stream before gap, then narrowest.
+- Hand-checked (`test/cores.test.mjs`): two cores across a 200 m gap with teeth at 60 m and 100 m and a stream between them give three places in the order stream, 60 m, 100 m when a road runs the whole gap, and the 100 m gap first when the road stops short of it.
+- On the Mad River at Moretown (data not in this repository): 33 pairs of the State's habitat blocks come within 150 m of each other, with 101 places between them: 12 where a stream passes, 89 narrow gaps. 34 places cross no mapped road, and 12 of the 33 pairs have at least one such place. 15 places are on a state highway.
+
+## dfm-core 0.4.11: joins between cores, the few short links that matter most
+
+- New: `coreJoins(input, options)` (`dfm-core-joins-0.1.0`; rules CJ1 to CJ4 in `src/cores.mjs`). Cores start in the groups the backbone already joins. For every two cores within `maxLinkM` the narrowest gap between their outlines is listed with the barriers a link across it would cross. A link is proposed only where it joins two groups, fewest barriers crossed first, then narrowest. A barrier that blocks is never crossed.
+- Hand-checked (`test/cores.test.mjs`): three cores 100 m and 200 m apart become one group with two links, the narrower first; with a core along the trunk the backbone already joins three of four, and one 100 m link joins the last.
+- On the Mad River at Moretown (data not in this repository): the State's 20 habitat blocks are 7 groups by the stream backbone alone. Six links across gaps of 20 to 144 m, 0.4 km in all, make them one group; four of the six cross a road. The 37 gaps under 300 m between blocks are mostly 8 to 60 m wide: a road and its verges.
+- Said in every result: only the narrowest place between two cores is tried, and the best crossing may be elsewhere along the same boundary.
+
+## dfm-core 0.4.10: cores, what the corridors run through and what they join
+
+- New: `coreAccount(input)` (`dfm-cores-0.1.0`; rules CR1 to CR6 in `src/cores.mjs`). `input.cores` are polygons of ground worth joining: forest blocks, protected land, old stands. The result says how much of the plan's corridor lies inside cores and how much lies in the open between them (the two add up to the plan), which cores each line reaches, which pairs of cores a line joins, how many groups of joined cores there are, and which cores nothing reaches. Proposed links passed as `connectors` are counted as part of the backbone.
+- Hand-checked (`test/cores.test.mjs`): an 80 m corridor through 400 m of a core is 3.2 ha inside; a core along the trunk is joined to the cores on both tributaries by the two lines that enter it, making one group of three.
+- On the Mad River at Moretown with Vermont's public layers (data not in this repository): the State's 20 habitat blocks there hold 61% of the stream backbone's corridor (1,342 of 2,199 ha), the backbone reaches 16 of them and joins 18 pairs, and 857 ha of corridor lies between blocks. 12% of the corridor (274 ha) is on protected land. Of the loop design's 184 links, 107 lie wholly inside one block and 5 join two blocks.
+- Said in every result: a core is whatever its source says it is; nothing here measures forest age, protection or movement.
+
+## dfm-core 0.4.9: barriers, so a link across a road is not counted as a join
+
+- New: `input.barriers` for `loopDesign` and `nodeTieIn` (rules BR1 to BR5 in `src/barriers.mjs`). A barrier is a line: `barrier: 'crossing'` (the default) is counted and named on every link that crosses it; `barrier: 'blocks'` is never crossed. Among the links that could be chosen, one that crosses fewer barriers is always chosen first. No cost per crossing is invented.
+- New: `barrierCrossings(input)` lists where the lines of the backbone are themselves crossed: the bridges and culverts to look at first.
+- With no barriers given, every result is exactly what it was (the 0.4.8 tests pass unchanged).
+- Hand-checked (`test/barriers.test.mjs`): the one tip-to-tip link across a lane names it; the same lane as a block leaves no link; a node 120 m from one tributary across a road and 180 m from the next the other way is tied the 180 m way.
+- On the Mad River at Moretown with Vermont's public road centre lines (427 segments; data not in this repository): the backbone's 246 stream lines are crossed by roads at 126 places. Without roads in view 51 of the loop design's 165 links crossed a road; with them 11 of 184 do, for the same 25% of the landscape and the same 9 single points of failure. Vermont's 81 public protected-land polygons there as nodes: the backbone already reaches 62 (1,099 ha); the other 19 (967 ha) can all be tied with 7.2 km of links.
+- Said in every result: crossings are of centre lines on a map; whether anything can pass under or over a given road is not known here.
+
+## dfm-core 0.4.8: the tie-in, how a node of kept ground off the backbone joins the network
+
+- New: `nodeTieIn(input, options)` (`dfm-tiein-0.1.0`; invariants NT1 to NT7 in `src/tiein.mjs`). `input.nodes` are polygons of ground someone keeps. A node the backbone already reaches is `joined`. Every other node gets a tie: the shortest straight link from its outline to a line of the backbone, or to a node already tied when that is nearer, so nodes can be stepping stones for one another. A node that touches a tied node adjoins it and needs no link. A node beyond `maxLinkM` (default 1,500 m) of everything tied is `out of reach`, with the distance, and the result says a node kept between would be the stepping stone.
+- A tied node also gets a second way out where one exists: the shortest link to a different line or node that leaves in a direction at least 60 degrees from its tie and crosses nothing. When the two land on lines of one stream network, the lines between them gain a second way round (`bridgesClosed`; the lines landed on are left out).
+- Links are connector features with their own width and its source; the share with the links is `landscapePlan`'s for them. Node areas are reported apart (joined, tied, out of reach) and are not added to the landscape share.
+- Hand-checked (`test/tiein.test.mjs`): a 1 ha node 120 m from one tributary and 180 m from the next is tied to the first and given a second way to the other, closing one line; a node 854 m from the outlet is out of reach at 500 m until a node 316 m from the outlet is kept, then it ties to that one at 412 m.
+- On 246 Survey stream lines around the Mad River at Moretown with 23 parcel-sized nodes off the plan (data not in this repository): every node tied and given a second way, 11.4 km of links, 46 lines gaining a second way round, about 3 s.
+- Said in every result: a link is a straight map line to walk; the aim is that species and forest genetics can move, and what is measured is whether ground is joined.
+
+## dfm-core 0.4.7: the loop design, links that turn a stream backbone into a network with loops
+
+- New: `loopDesign(input, options)` (`dfm-branching-0.1.0`; invariants LD1 to LD8 in `src/branching.mjs`). A stream backbone is a tree: every line is a bridge, so one break cuts off everything upstream. The loop design proposes straight links from the branch tips (the headwater ends) to a neighbouring tip or to the nearest point on a neighbouring line, chosen in order of the exposure each removes per hectare of link, until the landscape share reaches the target (default 25%, the middle of the 20 to 30 percent band) and never above 30%.
+- Exposure is the corridor that sits upstream of a line with only that line to reach the outlet, averaged over the length of the network. A link that closes a loop takes every line on the loop off the list. When no link is left that removes exposure and the share is still short, links are added for cover: farthest from any line or link first, and only where the link's corridor is mostly new ground. Those are marked `purpose: 'cover'`; no exposure is claimed for them, and they may join the networks of two separate outlets.
+- `stillBridges` names the lines that remain single points of failure, largest exposure first.
+- The share is exact, not an estimate: handing `links` to `landscapePlan` as connectors in the same landscape gives the same share. Each link carries its own width and where the width comes from.
+- Hand-checked (`test/branching.test.mjs`): a trunk with two tributaries 400 m apart has exposure 21,120 / 2,400 = 8.8 ha; the one 400 m link between the tips closes the loop through three lines, leaving two bridges and 3.7 ha.
+- On 246 Survey stream lines around the Mad River at Moretown (not in this repository): 18.6% to 25.1% of the rectangle, bridges 246 to 9, exposure 145.3 ha to 7.9 ha, with 107 loop links and 58 cover links, 92.7 km in all.
+- Limits, said in every result: a link is a straight line on the map; the design reads no elevation, roads, open water or ownership; it is a proposal for a person to walk; nothing is claimed for species movement.
+
+## dfm-core 0.4.6: the landscape plan with owners' changes about three times faster
+
+- With a change in play `landscapePlan` no longer joins every corridor together twice more to measure what is kept and what is joined. A change takes corridor out only on its parcel and cuts off only what hangs upstream of it, so both are worked out where they are and subtracted (LS10; LS7 holds by construction: joined = plan less removed less cut off). A parcel's kept corridor is its plan area less what was removed on it.
+- The answers are the same: on 246 Survey stream lines around the Mad River at Moretown with 1,317 parcels and one, two and six changes, the summary, every parcel row and the corridor pieces are identical to 0.4.5's. Time on a development machine: 12.9 s before, 4.3 to 5.4 s after. The hand-checked fixture (a branch 80 m wide switched off across a 200 m parcel removes 1.6 ha) is unchanged.
+
+## dfm-core 0.4.5: the landscape plan about four times faster, and areas only for parcels by the thousand
+
+- `landscapePlan` gives the same answers faster (`dfm-landscape-0.1.0` unchanged; LS10 in `src/landscape.mjs`). With no change in play the joined corridor is the plan and is no longer worked out twice. A rectangular landscape is cut by walking rings, and a shape wholly inside it is not cut at all. A corridor's part of a parcel is worked out once and kept, and is given plainly when the two shapes are clear of each other or the parcel lies wholly inside the corridor; this is told from the edges alone, and any case where an edge of one comes near an edge of the other still goes to the general clipper. The plan near a parcel is taken from a tile of the plan.
+- New: `options.areaOnly` (LS11) names parcels whose rows need areas only, for public parcels by the thousand. Those rows carry the same `areaHa`, `planHa`, `corridorHa` and shares as a full row; `branches` is `null`; no change may name them.
+- Hand-checked (`test/landscape.test.mjs`): a 60 m by 40 m parcel wholly inside the 100 m trunk corridor is 0.24 ha of corridor; a parcel the landscape's edge cuts in half counts 2 ha. The fast paths and the general clipper are compared on the same fixture by giving the landscape as a rectangle and as the same rectangle with one extra corner.
+- Measured on 246 Survey stream lines (all stream orders) around the Mad River at Moretown, Vermont, with 1,313 public parcel outlines, on a development machine: 15.9 s before, about 7 s after with full rows and 3.5 s with `areaOnly`; without parcels 4.5 s before, about 2 s after. The results are identical to 0.4.4's (same checksum of everything but the corridor outlines, and of the outlines), and the `areaOnly` rows equal the full rows on all 1,313 parcels. On those lines the plan is 18.6% of the rectangle around them (2,199 of 11,841 ha).
+
+## dfm-core 0.4.4: the landscape plan
+
+- New: `landscapePlan(input, options)` (`dfm-landscape-0.1.0`, invariants LS1 to LS9 in `src/landscape.mjs`). The engine used to answer questions about a spine someone had drawn. This starts from the landscape: given every mapped line it drafts the ideal spine (a corridor on every line, as `deriveSpine` draws them), reports its share of the landscape against the 20 to 30% the method aims for, builds the tree of branches from the outlet, and says what the plan asks of each parcel (area, corridor, share of the parcel, share of the plan, branches crossing it).
+- An owner's change is a branch switched off on one parcel (`options.changes`). The corridor is removed on that parcel only; what reached the spine through it is reported as cut off, found by position (a piece stays joined if it holds the point where the branch meets the spine downstream), and stays in the plan. A change to a branch that does not cross the parcel is refused: an owner changes only their own node. Joined, cut-off and removed areas always add up to the plan.
+- Parcels are context: only an outline and an id are read, and nothing about an owner is returned.
+- Hand-checked fixture (`test/landscape.test.mjs`): a trunk, a tributary with its own tributary, a sibling, three parcels. A branch 80 m wide switched off across a 200 m parcel removes 1.6 ha, as computed by hand.
+- Measured: the 171 mapped streams of the Mad River valley at Moretown, Vermont, with corridors 115 to 220 m wide, are 20.2% of the rectangle around them (1,542 of 7,615 ha), worked out in about 2 s on a development machine. With the 1,230 public parcel outlines on that map it takes about 11 s; the plan crosses 599 of them. One branch switched off on one 138 ha parcel removes 4.4 ha there and cuts off 31 ha in four branches upstream, taking the landscape from 20.2% to 19.8%.
+- No other answer changes; results of the other analyses still carry their 0.4.0 version strings. 205 engine tests (5 new). Not on npm (needs the owner's one-time code). The site bundle and `web/` use this exact pack (sha256 `3bc5b369ee7606fb9641b46e4148ff17f76cbb5e686872d7a3e860d58c3d51f8`).
+
+## dfm-core 0.4.3: loop proposals inside the deadline with a valley's branches
+
+- Measured on VergeCommon's production server with 0.4.2: every job finished on a valley's trunk, but with two levels of branches (61 stream lines) a loop proposal took 27.0 s against a 25 s deadline. More of the same kind of change, none of which changes an answer:
+  - A weak zone's extent compared every center with every other (thousands on a long branch); only the first and last center of each grid row can be farthest apart, so only those are compared.
+  - The box cut no longer makes an object for every vertex of the spine: vertices beyond one side of the box are passed over, and chains are sliced from the ring.
+  - A test disturbance fills in and links only the rows it changed, skips rows it does not reach and cores with no contact there, and reuses one row table.
+  - The outer habitat is cut to a weak zone's box once per zone, not once per try.
+- Development machine, CPU seconds, 61 lines with ages and twelve placed woodlots (`bench/jobs.mjs`): network 4.9 s to 3.2 s, loop proposal 11.6 s to 5.8 s, check 3.0 s to 2.3 s. The result hash of every job is the same as 0.4.2 gave, on both valley inputs.
+- 200 engine tests (1 new: the 31-line valley's whole network result must hash to what 0.4.0 produced).
+- Results still carry `dfm-connectivity-0.4.0`, `dfm-spine-0.4.0` and `dfm-outlook-0.4.0`. Not on npm (needs the owner's one-time code). The site bundle and `web/` use this exact pack (sha256 `f3abddd830d8cc89a11aab603b3c833a1061064d0484bfe9df0550c8ac757292`).
+
+## dfm-core 0.4.2: the network analysis finishes on a real valley
+
+- Measured on VergeCommon's production server with 0.4.1: the trunk of the Mad River valley at Moretown (31 stream lines) still took 38.6 s against a 25 s deadline, and trunk plus two levels of branches (61 lines) took 66.2 s. Three more changes, none of which changes an answer:
+  - **Test disturbances link their own rows only.** Each one used to re-link the whole raster. The rows above and below are now summed up once, top down and bottom up (which runs already hang together, which cores each group has met, which pairs are joined by groups that ended), and a disturbance links its rows against those.
+  - **A polygon is cut by a box by walking its rings** (`src/boxclip.mjs`, BX1 to BX3), without the general clipper, which sweeps every edge of the whole spine for each question. What remains of a core, whether a piece reaches a core, and the habitat around a disturbance are now asked of the small piece nearby. When a box edge meets a vertex exactly the general clipper is used, never a guess.
+  - **Exact re-tests of one weak zone are local** (`prepareLocalCuts`, `exactCutLocal`): the narrowed habitat outside a box around the zone is cut out once, each try is applied to the habitat inside, and the two are joined where they overlap. Corridors only; with stepping stones each try still uses the whole habitat.
+- Development machine, same inputs (`bench/network.mjs`): 31 lines 32.1 s (0.4.0), 8.4 s (0.4.1), 3.0 s (0.4.2); 61 lines 56 s, 15.7 s, 3.9 s. The result hash is the same in every column.
+- 199 engine tests (5 new): the box cut against the general clipper on 360 boxes; the local link against the whole-raster link on up to 800 disturbances per case; local exact re-tests against whole ones on 320, on the watershed and on the real valley.
+- Results still carry `dfm-connectivity-0.4.0`, `dfm-spine-0.4.0` and `dfm-outlook-0.4.0`. Not on npm (needs the owner's one-time code). The site bundle and `web/` use this exact pack (sha256 `2977daa2be59cc3d00f20c4e0b7a1cc534b57c82fa6fd300d6049f2fdeea1c32`).
+
+## dfm-core 0.4.1: the weak-point search is about four times faster on real ground
+
+- Found on the first real valley. With the Survey's streams for 7 km of the Mad River valley at Moretown, Vermont (31 stream lines, 6 placed test cores), the network analysis took 32 s on a development machine, past VergeCommon's 25 s deadline before the slower server is counted. Most of that time went to one step repeated for every exact re-test of a weak point: intersecting every core with the whole habitat to find what remains of it.
+- A disturbance is applied outside the cores, so what remains of a core is the same after any cut. `prepareExactCuts` now works that out once per analysis (and the cores as one area), and `exactCut` and `linkedPairs` take it (`prepared`, `coreReach`). Measured on the same inputs: 32.1 s to 8.4 s (31 lines), and 56 s to 19 s (61 lines). The result is byte-for-byte the same.
+- No answer changes, so results still carry `dfm-connectivity-0.4.0`, `dfm-spine-0.4.0` and `dfm-outlook-0.4.0`. Only the package version moves, to 0.4.1.
+- 194 engine tests (1 new: the prepared re-test answers exactly as the plain one on the watershed, and some of the tested disturbances do separate a pair).
+- Not on npm: publishing needs the owner's one-time code. The site bundle and `web/` use this exact pack (sha256 `45ed4e2fe63f276b9fb221b979b693026e57df1c12ee650eb5ce310d8995b209`). `dfm-mcp` from npm still runs 0.4.0 or 0.3.0, slower with the same answers.
+- Still slow at valley scale: every test disturbance re-links the whole raster, and every exact re-test cuts and erodes the whole habitat. A valley with all its branches needs those made local.
+
+## Plain words on the design pages
+
+- The Design Studio opens with "What am I looking at?": what each shape on the map is, the one question the page answers, and where to start.
+- "Open your own landscape" opens with "What is this page for?": what a Landscape Package is, that most people do not have one, the examples, and VergeCommon's no-account try for land of your own.
+- 51 site tests (1 new).
+
 ## Continue in VergeCommon
 
 - The Design Studio and "Open your own landscape" end with "Take this design to your neighbors": download the Landscape Package, open a woodland project on VergeCommon, upload it in Draw corridor layers. It says what comes across and what does not (woodlots and consent are recorded there by each owner; a lake with an island must be redrawn). The handoff is a file the owner carries; no link carries a design.

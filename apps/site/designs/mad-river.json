@@ -1,0 +1,852 @@
+{
+  "slug": "mad-river",
+  "order": 1,
+  "title": "Mad River watershed, Vermont",
+  "kind": "Forested mountain watershed",
+  "status": "Reviewed on standard widths, version 1",
+  "review": {"by": "Justin Hart", "date": "2026-12-26"},
+  "sharing": "A Viridis example, built only from public layers. No client and no landowner data.",
+  "lede": "The Mad River watershed, 37,205 hectares of forested mountain country. Green is the corridor plan along all 1,152 mapped stream lines; gold marks the short links that give the network second ways round.",
+  "box": [
+    -72.945,
+    44.02,
+    -72.685,
+    44.31
+  ],
+  "lift": 2,
+  "datum": "sea",
+  "heights": "mad-river-heights.png",
+  "plan": "mad-river-plan.jpg",
+  "ground": "mad-river-ground.jpg",
+  "planSize": [
+    1024,
+    1592
+  ],
+  "alt": "A shaded relief map of the Mad River watershed in Vermont with a green corridor drawn along every stream, short gold links between neighbouring branches, and public roads in grey.",
+  "label": "A 3D model of the Mad River watershed in Vermont. Mountains rise on both sides of a long valley running north. A green corridor follows every stream down to the river, with short gold links between branches.",
+  "heightNote": "heights are drawn twice as tall as they are",
+  "facts": [
+    [
+      "24.4%",
+      "of the watershed is in the corridor plan, inside the 20 to 30 percent the method aims for"
+    ],
+    [
+      "75%",
+      "of that corridor already lies inside forest blocks the State has mapped"
+    ],
+    [
+      "306",
+      "places where a public road crosses the stream network: the real breaks"
+    ],
+    [
+      "138",
+      "short links that cut the corridor one break could cut off from 366 ha to 15 ha"
+    ]
+  ],
+  "shows": [
+    "The spine follows the streams, 719 km of them, from the headwaters on both ranges down to one outlet. Corridor widths grow with stream order.",
+    "The plan touches 40 of the 41 habitat blocks the State has mapped, and one short join brings in the last. About 28 percent of the corridor is on land already protected.",
+    "The links add 35 km and cross no public road. With them the plan covers 25.0 percent, and the lines with only one way out fall from 1,152 to 498."
+  ],
+  "limits": [
+    "The corridor widths are Viridis standard widths, version 1: a floor drawn from published guidance, adopted for this design as they stand and not tuned to this landscape.",
+    "At these widths a corridor is mostly edge. It is habitat left to grow old and a way through; the forest blocks it joins carry the interior forest.",
+    "Nothing on it has been walked.",
+    "Forest blocks stand in for old forest: there is no public map of forest age here."
+  ],
+  "sources": "USGS (watershed, streams, elevation), Vermont Agency of Natural Resources (habitat blocks), Vermont Center for Geographic Information (roads, protected land).",
+  "forest": {
+    "bioregion": "Adirondack and New England mixed forest (Green Mountains)",
+    "image": "mad-river-forest.png",
+    "imageSize": [
+      1747,
+      856
+    ],
+    "alt": "Three drawn side views of the same streamside. Before 1800: very large beech, spruce and hemlock with dead trees and fallen logs. Today: even-sized maples and birches. After 2150: large maples and beech with oaks, some white pine and fewer hemlock and spruce, with dead trees and logs. Under each, bars give the share of trees by kind.",
+    "states": [
+      {
+        "key": "then",
+        "title": "Before 1800: old growth",
+        "note": "survey witness trees",
+        "basis": "record",
+        "structure": "old",
+        "seed": 21,
+        "period": "about 1620 to 1825",
+        "sources": [
+          "thompson2013",
+          "cogbill2002",
+          "cogbill2000"
+        ],
+        "mix": {
+          "beech": 30.3,
+          "spruce": 15.4,
+          "hemlock": 12.8,
+          "maple": 12.2,
+          "birch": 10.1,
+          "oak": 3.8,
+          "fir": 3.7,
+          "other": 11.7
+        }
+      },
+      {
+        "key": "now",
+        "title": "Today: second growth",
+        "note": "forest inventory 2003–2008",
+        "basis": "inventory",
+        "structure": "mature",
+        "seed": 3,
+        "period": "2003 to 2008",
+        "sources": [
+          "thompson2013"
+        ],
+        "mix": {
+          "maple": 32.4,
+          "birch": 14.2,
+          "beech": 9.9,
+          "hemlock": 8.3,
+          "fir": 6.9,
+          "spruce": 6.6,
+          "oak": 4.3,
+          "other": 17.4
+        }
+      },
+      {
+        "key": "next",
+        "title": "After 2150: second old growth",
+        "note": "one scenario, not a forecast",
+        "basis": "scenario",
+        "structure": "old",
+        "seed": 8,
+        "period": "after about 2150",
+        "sources": [
+          "nevins2020",
+          "leak2009",
+          "climatehub2024",
+          "janowiak2018",
+          "morin2015",
+          "case2017",
+          "vtfpr2024",
+          "keeton2011"
+        ],
+        "mix": {
+          "maple": 36,
+          "beech": 14,
+          "birch": 9,
+          "oak": 9,
+          "hemlock": 6,
+          "pine": 5,
+          "spruce": 3,
+          "fir": 1,
+          "other": 17
+        }
+      }
+    ],
+    "findings": [
+      "The old growth that stood here was a beech forest: in this region's land-survey records beech was 30% of trees, spruces 15%, hemlock 13%, maples 12% and birches 10%. In Vermont's own 97 surveyed towns beech was 36%, maples 15%, spruces 12%, hemlock 11% and birches 9%, and hemlock was under 10% in the Green Mountains.",
+      "Today the same kinds of tree stand in different shares: maples 32%, birches 14%, beech 10%, hemlock 8%; spruce has more than halved to 7%.",
+      "Old-growth stands of this forest type, with dominant trees of 150 years and more, hold about 266 tonnes of live wood per hectare against 195 in mature stands of 80 to 150 years, and the amount is still rising at 350 to 400 years."
+    ],
+    "drivers": [
+      "Succession: left alone, these stands shift toward shade-tolerant trees. In a 70-year record in New Hampshire, beech rose to about half of understory stems at middle elevations and hemlock from 19% to 31%.",
+      "Climate, modelled in Vermont: a landscape simulation for southeastern Vermont found that today's stands and their succession drive composition for the next 100 years and climate matters more over 200; hemlock and red spruce lose ground, while beech and sugar maple persist and stay prominent.",
+      "Climate, by species: by 2070 to 2099 the Forest Service's Climate Change Tree Atlas projects more than 20% less suitable habitat in New England for red spruce, balsam fir and yellow birch, little change for sugar maple, red maple, beech, hemlock and white pine, and more for northern red oak, white oak, black cherry, basswood and hickories.",
+      "Pests and disease: beech bark disease was mapped on about 20,000 acres of Vermont in 2024 and beech leaf disease was first confirmed in the state in 2023. Across the region, hemlock woolly adelgid and beech scale act slowly but are changing which trees succeed. Where hemlock is lost, simulations in central Massachusetts have white pine, and to a lesser extent black birch and beech, taking its place."
+    ],
+    "scenario": "The scenario follows those directions: maples and beech lead, hemlock, spruce, fir and birch shrink, and oaks and white pine arrive as a minority.",
+    "limits": [
+      "The first two states are measurements for the region, 242 towns, not a survey of this watershed. Placing the Mad River in that region is our reading.",
+      "The third state is a scenario with shares we chose. The Vermont simulation it leans on covers the southeast of the state, not this watershed, and gives directions, not these shares.",
+      "Beech is the largest unknown: succession and the simulation favour it, and two diseases work against it as a canopy tree.",
+      "Survey records name kinds of tree, not their sizes, and the towns were not a random sample.",
+      "Tree sizes, dead trees and logs in the drawing are drawn by rule, not measured."
+    ],
+    "sources": [
+      {
+        "id": "thompson2013",
+        "cite": "Thompson, Carpenter, Cogbill and Foster 2013. Four centuries of change in northeastern United States forests. PLoS ONE 8(9): e72540.",
+        "url": "https://doi.org/10.1371/journal.pone.0072540",
+        "read": "full"
+      },
+      {
+        "id": "cogbill2002",
+        "cite": "Cogbill, Burk and Motzkin 2002. The forests of presettlement New England, USA: spatial and compositional patterns based on town proprietor surveys. Journal of Biogeography 29: 1279–1304.",
+        "url": "https://doi.org/10.1046/j.1365-2699.2002.00757.x",
+        "read": "full"
+      },
+      {
+        "id": "cogbill2000",
+        "cite": "Cogbill 2000. Vegetation of the presettlement forests of northern New England and New York. Rhodora 102: 250–276.",
+        "url": "https://doi.org/10.5281/zenodo.16297567",
+        "read": "abstract"
+      },
+      {
+        "id": "keeton2011",
+        "cite": "Keeton, Whitman, McGee and Goodale 2011. Late-successional biomass development in northern hardwood-conifer forests of the northeastern United States. Forest Science 57(6): 489–505.",
+        "url": "https://doi.org/10.1093/forestscience/57.6.489",
+        "read": "full"
+      },
+      {
+        "id": "leak2009",
+        "cite": "Leak 2009. Seventy years of understory development by elevation class in a New Hampshire mixed forest. Northern Journal of Applied Forestry 26(4): 164–166.",
+        "url": "https://doi.org/10.1093/njaf/26.4.164",
+        "read": "full"
+      },
+      {
+        "id": "climatehub2024",
+        "cite": "USDA Northern Forests Climate Hub 2024. Climate change projections for individual tree species: New England and northern New York (Climate Change Tree Atlas version 4).",
+        "url": "https://climatehubs.usda.gov/sites/default/files/NE_all_1x1_update_Oct24_508.pdf",
+        "read": "full"
+      },
+      {
+        "id": "janowiak2018",
+        "cite": "Janowiak and others 2018. New England and northern New York forest ecosystem vulnerability assessment and synthesis. USDA Forest Service Gen. Tech. Rep. NRS-173.",
+        "url": "https://doi.org/10.2737/NRS-GTR-173",
+        "read": "abstract"
+      },
+      {
+        "id": "vtfpr2024",
+        "cite": "Vermont Department of Forests, Parks and Recreation. Forest Health Highlights 2024; First confirmation of beech leaf disease in Vermont, 16 October 2023.",
+        "url": "https://fpr.vermont.gov/dec/node/3611",
+        "read": "full"
+      },
+      {
+        "id": "nevins2020",
+        "cite": "Nevins, D’Amato and Foster 2020. Future forest composition under a changing climate and adaptive forest management in southeastern Vermont, USA. Forest Ecology and Management.",
+        "url": "https://doi.org/10.1016/j.foreco.2020.118527",
+        "read": "abstract"
+      },
+      {
+        "id": "morin2015",
+        "cite": "Morin and Liebhold 2015. Invasions by two non-native insects alter regional forest species composition and successional trajectories. Forest Ecology and Management.",
+        "url": "https://doi.org/10.1016/j.foreco.2014.12.018",
+        "read": "abstract"
+      },
+      {
+        "id": "case2017",
+        "cite": "Case, Buckley, Barker Plotkin, Orwig and Ellison 2017. When a foundation crumbles: forecasting forest dynamics following the decline of the foundation species Tsuga canadensis. Ecosphere.",
+        "url": "https://doi.org/10.1002/ecs2.1893",
+        "read": "abstract"
+      }
+    ],
+    "sectionImage": "mad-river-section.png",
+    "sectionSize": [
+      2628,
+      513
+    ],
+    "sectionAlt": "A drawn side view across a stream corridor, to scale. From the left: young growth on ground cut about ten years ago, a working stand about 55 years old, a band of very large old trees 115 metres across with a stream at its centre, and a working stand about 30 years old. Two small figures of people give the scale.",
+    "rotationImage": "mad-river-rotation.jpg",
+    "rotationSize": [
+      1600,
+      1258
+    ],
+    "rotationAlt": "Four drawn side views of the same ground at years 0, 20, 40 and 60. In the middle of each is a band of very large old trees 115 metres across on a stream, the same in every view. To its left, stand A is freshly harvested with a stack of logs, then regrows to a mature stand, and is harvested again at year 60. To its right, stand B is 30 years old, then nearly ready, then young growth after its own harvest, then 30 years old again.",
+    "scenery": {
+      "view": "looking north up the valley; the far line is the highest ground in each strip of the design's map area, the nearer line its upper slopes, from USGS elevation data",
+      "low": 99,
+      "high": 1240,
+      "skyline": [
+        1157,
+        1220,
+        1240,
+        1198,
+        1127,
+        1035,
+        1055,
+        1004,
+        1032,
+        1231,
+        1233,
+        1057,
+        992,
+        957,
+        935,
+        813,
+        764,
+        790,
+        775,
+        768,
+        742,
+        807,
+        927,
+        956,
+        975,
+        926,
+        889,
+        871,
+        830,
+        852,
+        854,
+        877,
+        769,
+        724,
+        731,
+        728,
+        777,
+        733,
+        703,
+        687,
+        653,
+        659,
+        703,
+        690,
+        676,
+        669,
+        643,
+        612
+      ],
+      "shoulder": [
+        829,
+        903,
+        969,
+        917,
+        842,
+        803,
+        781,
+        739,
+        732,
+        707,
+        707,
+        694,
+        660,
+        643,
+        595,
+        521,
+        510,
+        533,
+        514,
+        487,
+        488,
+        518,
+        582,
+        647,
+        703,
+        682,
+        662,
+        657,
+        650,
+        638,
+        592,
+        543,
+        500,
+        498,
+        478,
+        456,
+        426,
+        427,
+        463,
+        475,
+        483,
+        497,
+        515,
+        505,
+        478,
+        475,
+        464,
+        449
+      ]
+    }
+  },
+  "income": {
+    "place": "Mad River region, Vermont",
+    "horizonYears": 60,
+    "image": "mad-river-income.png",
+    "imageSize": [
+      1802,
+      952
+    ],
+    "alt": "A line chart of income per acre added up over 60 years. Timber on a working acre reaches about $1,170, inside a shaded range from $540 to $2,100. Carbon credits at today's price reach about $494. A carbon programme reaches $300 at year 20, where its first contract ends, and $900 if renewed twice. Carbon credits at a forecast higher price reach about $1,879. A note and an arrow mark the gap between carbon credits at today's price and average timber, which a payment for ecological services of about $11 an acre a year would fill, or about $16 to out-earn timber by a quarter.",
+    "inputs": {
+      "sequestrationStart": {
+        "value": 1.142,
+        "unit": "tonnes of CO2 per acre a year",
+        "basis": "measured",
+        "sources": [
+          "vtfci2025"
+        ],
+        "note": "Vermont average in live trees and roots, 2022 (0.969 above ground and 0.173 below)"
+      },
+      "sequestrationLate": {
+        "value": 0.39,
+        "unit": "tonnes of CO2 per acre a year",
+        "basis": "derived",
+        "sources": [
+          "keeton2011"
+        ],
+        "note": "from live wood of 195 tonnes per hectare in mature stands to 266 in old growth, taken over about 135 years, half of it carbon"
+      },
+      "decayYears": {
+        "value": 40,
+        "unit": "years",
+        "basis": "assumption",
+        "note": "how fast growth slows from today's rate toward the old-growth rate"
+      },
+      "creditPrice": {
+        "value": 17.5,
+        "unit": "dollars per tonne",
+        "basis": "market",
+        "sources": [
+          "fastmarkets"
+        ],
+        "note": "US improved-forest-management removal credits, $17.10 in November 2025 and $18.25 in November 2026"
+      },
+      "creditPriceForecast": {
+        "value": 73,
+        "unit": "dollars per tonne",
+        "basis": "forecast",
+        "sources": [
+          "carbonpulse"
+        ],
+        "yearsFromNow": 9,
+        "note": "analysts' view for 2035"
+      },
+      "ownerShare": {
+        "value": 0.6,
+        "unit": "share",
+        "basis": "assumption",
+        "note": "what reaches the owner after the buffer pool, verification and a developer's share"
+      },
+      "programPerAcreYear": {
+        "value": 15,
+        "unit": "dollars per acre a year",
+        "basis": "programme",
+        "sources": [
+          "ffcp"
+        ],
+        "guaranteedYears": 20,
+        "note": "Family Forest Carbon Program, Grow Older Forests, as offered in Vermont in 2022: $300 an acre over a 20-year contract"
+      },
+      "timberLow": {
+        "value": 9,
+        "unit": "dollars per acre a year",
+        "basis": "market",
+        "sources": [
+          "northernwoodlands"
+        ],
+        "note": "a published long-run average for Vermont woodland"
+      },
+      "timberMid": {
+        "value": 19.5,
+        "unit": "dollars per acre a year",
+        "basis": "derived",
+        "sources": [
+          "fia2022",
+          "stumpage2022"
+        ],
+        "note": "Vermont net growth of 44 cubic feet an acre a year; 30% as sawlogs at $250 a thousand board feet, the rest at $8 a cord"
+      },
+      "timberHigh": {
+        "value": 35,
+        "unit": "dollars per acre a year",
+        "basis": "assumption",
+        "note": "a productive, well-run sugar maple stand"
+      }
+    },
+    "sources": [
+      {
+        "id": "vtfci2025",
+        "cite": "Vermont Forest Carbon Inventory, 2025.",
+        "url": "https://www.uvm.edu/d10-files/documents/2025-03/VTForestCarbonInventory2025.pdf"
+      },
+      {
+        "id": "keeton2011",
+        "cite": "Keeton, Whitman, McGee and Goodale 2011, Forest Science 57(6): 489–505.",
+        "url": "https://doi.org/10.1093/forestscience/57.6.489"
+      },
+      {
+        "id": "fastmarkets",
+        "cite": "Fastmarkets voluntary carbon assessments, November 2025 and November 2026.",
+        "url": "https://www.fastmarkets.com/insights/older-redd-project-credits-soften-as-ifm-supply-surges/"
+      },
+      {
+        "id": "carbonpulse",
+        "cite": "Carbon Pulse, IFM carbon credits to exceed $73/t by 2035 (analysts).",
+        "url": "https://carbon-pulse.com/415962/"
+      },
+      {
+        "id": "ffcp",
+        "cite": "VTDigger, 14 July 2022: new programme offers funds to landowners who manage forests for carbon.",
+        "url": "https://vtdigger.org/2022/07/14/new-program-offers-funds-to-landowners-who-manage-forests-for-carbon/"
+      },
+      {
+        "id": "northernwoodlands",
+        "cite": "Northern Woodlands, Money doesn't grow on trees.",
+        "url": "https://northernwoodlands.org/articles/article/money-doesnt-grow-on-trees"
+      },
+      {
+        "id": "fia2022",
+        "cite": "Vermont Forest Inventory and Analysis resource update, 2022.",
+        "url": "https://fpr.vermont.gov/sites/fpr/files/documents/VT2022resourceUpdateFIA.pdf"
+      },
+      {
+        "id": "stumpage2022",
+        "cite": "Vermont Stumpage Report, third quarter 2022.",
+        "url": "https://fpr.vermont.gov/dec/sites/fpr/files/doc_library/stmpg_22Q3_RPT.pdf"
+      },
+      {
+        "id": "uva2026",
+        "cite": "Vermont Department of Taxes, Current Use: use values for the 2026 tax year.",
+        "url": "https://tax.vermont.gov/property/current-use"
+      },
+      {
+        "id": "reserve2023",
+        "cite": "Vermont Department of Forests, Parks and Recreation, Use Value Appraisal of Reserve Forestland, 2023.",
+        "url": "https://fpr.vermont.gov/sites/fpr/files/doc_library/Reserve%20Supplement%202023_1.pdf"
+      },
+      {
+        "id": "pes2023",
+        "cite": "Vermont Payment for Ecosystem Services and Soil Health Working Group, final report, January 2023.",
+        "url": "https://agriculture.vermont.gov/sites/agriculture/files/doc_library/PES-Working-Group-Final-Report-15Jan2023_0.pdf"
+      },
+      {
+        "id": "vbm2026",
+        "cite": "Carbon Pulse, 8 April 2026: voluntary biodiversity credit sales edge down in March (Bloomlabs report).",
+        "url": "https://carbon-pulse.com/500727/"
+      },
+      {
+        "id": "crep",
+        "cite": "Vermont Agency of Agriculture, Food and Markets, Conservation Reserve Enhancement Program factsheet.",
+        "url": "https://agriculture.vermont.gov/sites/agriculture/files/Water%20Quality/CREP_Factsheet.pdf"
+      },
+      {
+        "id": "inat2026",
+        "cite": "iNaturalist, observations and species counts read 26 December 2026.",
+        "url": "https://www.inaturalist.org/observations?nelat=44.2931&nelng=-72.6697&swlat=44.1373&swlng=-72.8452"
+      },
+      {
+        "id": "dscore2026",
+        "cite": "Hart 2026, D-Score biodiversity index: component data and validation for 10 NEON sites (Zenodo; manuscript under review).",
+        "url": "https://doi.org/10.5281/zenodo.19543988"
+      },
+      {
+        "id": "s2",
+        "cite": "Copernicus Sentinel-2 Level-2A surface reflectance, 2023 to 2025, read through the Element 84 Earth Search catalogue.",
+        "url": "https://earth-search.aws.element84.com/v1"
+      },
+      {
+        "id": "vtlidar2023",
+        "cite": "Vermont Center for Geographic Information, statewide lidar surface and bare-earth models, flown spring 2023.",
+        "url": "https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services"
+      }
+    ],
+    "results": {
+      "firstYear": {
+        "creditsToday": 12.0,
+        "creditsRising": 12.0,
+        "programme": 15.0,
+        "programmeRenewed": 15.0,
+        "timberLow": 9.0,
+        "timberMid": 19.5,
+        "timberHigh": 35.0
+      },
+      "runningTotal": {
+        "10": {
+          "creditsToday": 112,
+          "creditsRising": 284,
+          "programme": 150,
+          "programmeRenewed": 150,
+          "timberLow": 90,
+          "timberMid": 195,
+          "timberHigh": 350
+        },
+        "20": {
+          "creditsToday": 208,
+          "creditsRising": 684,
+          "programme": 300,
+          "programmeRenewed": 300,
+          "timberLow": 180,
+          "timberMid": 390,
+          "timberHigh": 700
+        },
+        "40": {
+          "creditsToday": 366,
+          "creditsRising": 1344,
+          "programme": 300,
+          "programmeRenewed": 600,
+          "timberLow": 360,
+          "timberMid": 780,
+          "timberHigh": 1400
+        },
+        "60": {
+          "creditsToday": 494,
+          "creditsRising": 1879,
+          "programme": 300,
+          "programmeRenewed": 900,
+          "timberLow": 540,
+          "timberMid": 1170,
+          "timberHigh": 2100
+        }
+      },
+      "carbonTonnesOverHorizon": 47,
+      "breakEvenCreditPrice": 28.5,
+      "premium": {
+        "margin": 0.25,
+        "parityPerAcreYear": 11.3,
+        "targetPerAcreYear": 16.1,
+        "targetPerHectareYear": 40.0,
+        "targetOverHorizon": 968,
+        "reservedAcreTotal": 1462,
+        "workingAcreTotal": 1170
+      },
+      "services": {
+        "paidTodayLow": 0,
+        "paidTodayHigh": 0,
+        "gapOverHorizon": 676,
+        "neededPerAcreYear": 11.3,
+        "neededPerHectareYear": 28.0
+      }
+    },
+    "services": [
+      {
+        "key": "currentUse",
+        "label": "Current Use tax treatment",
+        "status": "tax treatment",
+        "appliesTo": "forest corridor",
+        "sources": [
+          "uva2026",
+          "reserve2023"
+        ],
+        "note": "A corridor acre can stay enrolled without being harvested, as Reserve Forestland or an ecologically significant treatment area, and is then taxed at use value as forest land like a working acre ($208 an acre assessed in 2026). Eligibility thresholds apply. It keeps the tax saving; it is not extra income"
+      },
+      {
+        "key": "forestServices",
+        "label": "Payment for water, habitat or biodiversity on forest",
+        "status": "not paid today",
+        "appliesTo": "forest corridor",
+        "sources": [
+          "pes2023",
+          "vbm2026"
+        ],
+        "note": "No programme pays Vermont forest owners by the acre for these services. The State's payment-for-ecosystem-services work is for farms, and the voluntary biodiversity credit market is very small (about $31,000 of sales worldwide in March 2026)"
+      },
+      {
+        "key": "crep",
+        "label": "Streamside buffer on farmland (CREP)",
+        "status": "paid today",
+        "appliesTo": "farmland crossing",
+        "low": 80,
+        "high": 120,
+        "unit": "dollars per acre a year",
+        "sources": [
+          "crep"
+        ],
+        "note": "Where a corridor crosses pasture or hayfield, as the joins between forest blocks on the valley floor do: yearly rent for 15 years plus $415 an acre at signing. Cropland is paid more. Rates are from the State's factsheet, which carries no date"
+      }
+    ],
+    "premiumMargin": {
+      "value": 0.25,
+      "basis": "assumption",
+      "note": "how far above the average working acre a reserved acre should earn, so that reserving land is the better choice and not merely an equal one; set by Viridis, 25 December 2026"
+    },
+    "bridge": {
+      "score": {
+        "name": "biodiversity score",
+        "status": "measured",
+        "method": "dscore2026",
+        "species": {
+          "kinds": 2249,
+          "observations": 15170,
+          "where": "the same circle, verified records only",
+          "read": "26 December 2026",
+          "source": "inat2026"
+        },
+        "value": 73,
+        "read": "26 December 2026",
+        "rule": "version 0.2 of the measured rule, on a circle of 10 km radius at the valley's centre",
+        "parts": [
+          {
+            "name": "Species",
+            "value": 0.707,
+            "weight": 0.375,
+            "how": "kinds of living things expected in 500 verified, wild iNaturalist records, as a share of 500",
+            "source": "inat2026"
+          },
+          {
+            "name": "Plant growth",
+            "value": 0.923,
+            "weight": 0.3125,
+            "how": "greenness on the greenest clear summer day seen by satellite",
+            "source": "s2"
+          },
+          {
+            "name": "Canopy",
+            "value": 0.571,
+            "weight": 0.3125,
+            "how": "mean top height of 16.9 m from Vermont's 2023 airborne laser survey, open ground included",
+            "source": "vtlidar2023"
+          }
+        ],
+        "references": [
+          {
+            "place": "Killington area",
+            "value": 70
+          },
+          {
+            "place": "Groton State Forest area",
+            "value": 69
+          },
+          {
+            "place": "Middlebury area, Champlain Valley farm country",
+            "value": 64
+          }
+        ],
+        "limits": "The rule is our own second version and no one outside Viridis has reviewed it; the first version, which read 64 here, used a global canopy map that cannot see tall forest and a variety part that scored mixed land above unbroken forest. Scores from the two versions cannot be compared. The score describes a whole 10 km landscape: a valley that is half farmland reads only about ten points below one that is nine tenths forest, and one owner's reserve cannot move the species or growth parts. With laser survey, canopy height marks out documented old pine and hardwood stands in Vermont, but not old spruce and hemlock, and it has not been shown to track regrowth year by year. Scores a few points apart should be read as the same",
+        "what": "kinds of species recorded, plant growth, and the height of the canopy"
+      },
+      "connected": {
+        "todayHa": 6642,
+        "todayAreaHa": 11814,
+        "withPlanHa": 18253,
+        "withPlanAreaHa": 18350,
+        "engine": "dfm-connected-0.1.0",
+        "note": "protected land as it stands, and the same with every corridor of this plan reserved, which is a what-if and not a commitment by any owner"
+      },
+      "held": {
+        "readings": 0
+      }
+    }
+  },
+  "checks": {
+    "read": "26 December 2026",
+    "connected": {
+      "withinPct": 1,
+      "rows": [
+        {
+          "how": "The DFM engine, as published",
+          "todayHa": 6642,
+          "todayAreaHa": 11814,
+          "withPlanHa": 18253,
+          "withPlanAreaHa": 18350
+        },
+        {
+          "how": "The same patches and gaps through SciPy's shortest-path routine",
+          "todayHa": 6642,
+          "todayAreaHa": 11814,
+          "withPlanHa": 18253,
+          "withPlanAreaHa": 18350
+        },
+        {
+          "how": "Areas and gaps measured afresh from the outlines with Shapely",
+          "todayHa": 6643,
+          "todayAreaHa": 11815,
+          "withPlanHa": 18307,
+          "withPlanAreaHa": 18342
+        },
+        {
+          "how": "Makurhini 3.0, the standard package for this index, from the outlines",
+          "todayHa": 6642,
+          "todayAreaHa": 11814,
+          "withPlanHa": 18307,
+          "withPlanAreaHa": 18342
+        },
+        {
+          "how": "grainscape 1.0.0: a minimum planar graph on 30 m cells, 59 patches and 117 links",
+          "todayHa": 6593,
+          "todayToHa": 6630,
+          "todayAreaHa": 11813
+        }
+      ],
+      "why": "With every corridor reserved, Makurhini and Shapely read 54 ha above the engine because they merge the corridor and the protected land it touches into single pieces before measuring. grainscape reads a little lower because a 30 m grid merges units that touch and rounds each gap to whole cells.",
+      "reach": "The checks show the arithmetic is right, not that the reach chosen is right. The engine treats a gap of 347 m as halving the chance of a link. If that distance were 100 m, protected land today would count as 6,261 ha connected (53%); at 1 km, 7,998 ha (68%); at 5 km, 10,554 ha (89%)."
+    },
+    "state": {
+      "intro": "The corridor was laid over the State's Vermont Conservation Design layers inside the watershed. The design did not use these layers; it was built from streams and stream order alone, so the overlap is a test and not a consequence.",
+      "rows": [
+        {
+          "layer": "Riparian wildlife connectivity",
+          "inWatershed": "3,342 ha",
+          "shows": "The corridor covers 3,141 ha of it, 94%."
+        },
+        {
+          "layer": "Highest priority connectivity blocks",
+          "inWatershed": "23,267 ha, 62% of the watershed",
+          "shows": "57% of the corridor lies inside them."
+        },
+        {
+          "layer": "Highest priority interior forest blocks",
+          "inWatershed": "16,260 ha, 44% of the watershed",
+          "shows": "38% of the corridor lies inside them."
+        },
+        {
+          "layer": "Wildlife road crossings: road segments the State rates priority or highest priority",
+          "inWatershed": "1,341 segments, 940 of them highest priority",
+          "shows": "The corridor meets 753 of them, 529 of the highest priority. The others lie away from mapped streams, where this design proposes nothing."
+        }
+      ]
+    },
+    "local": "The Valley already has ecological mapping of its own: the tiered ecological priorities map and conservation focus areas of the Forests, Wildlife and Communities project (2011), inventories of contiguous habitat, natural communities and special habitats, and Fayston's wildlife corridor model. This design is meant to add to that work: one continuous network along every stream at stated widths, and a number for how much reserved ground works as one piece.",
+    "notDone": [
+      "The corridor has not been laid over the Valley's own tiered priorities map, its focus areas or Fayston's corridor model, which are published as posters and a web map. Nothing here should be read as agreeing or disagreeing with them.",
+      "No resistance or circuit model has been run. Gaps are straight lines with no account of what lies in them.",
+      "No one outside Viridis has reviewed these checks."
+    ],
+    "sources": [
+      {
+        "cite": "Saura and Pascual-Hortal 2007, Landscape and Urban Planning 83: 91-103.",
+        "url": "https://doi.org/10.1016/j.landurbplan.2007.03.005"
+      },
+      {
+        "cite": "Saura and others 2011, Ecological Indicators 11: 407-416.",
+        "url": "https://doi.org/10.1016/j.ecolind.2010.06.011"
+      },
+      {
+        "cite": "Fall, Fortin, Manseau and O'Brien 2007, Ecosystems 10: 448-461.",
+        "url": "https://doi.org/10.1007/s10021-007-9038-7"
+      },
+      {
+        "cite": "grainscape: Chubaty, Galpern and Doctolero 2020, Methods in Ecology and Evolution 11: 591-595.",
+        "url": "https://doi.org/10.1111/2041-210X.13350"
+      },
+      {
+        "cite": "Makurhini 3.0, Godinez-Gomez and Correa Ayram.",
+        "url": "https://github.com/connectscape/Makurhini"
+      },
+      {
+        "cite": "Vermont Agency of Natural Resources, Vermont Conservation Design, read 26 December 2026.",
+        "url": "https://anrmaps.vermont.gov/arcgis/rest/services/Open_Data/OPENDATA_ANR_ECOLOGIC_SP_NOCACHE_v1/MapServer"
+      },
+      {
+        "cite": "Mad River Valley Planning District, Forests, Wildlife and Communities project.",
+        "url": "https://mrvpd.org/forests-wildlife-communities-project/"
+      },
+      {
+        "cite": "U.S. Geological Survey, Protected Areas Database of the United States (PAD-US) 4.1, read 26 December 2026.",
+        "url": "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview"
+      }
+    ],
+    "land": {
+      "intro": "Who manages the ground was read from the national inventory of protected land, the U.S. Geological Survey's PAD-US 4.1, on a 50 m grid of points. It lists 11,852 ha in the watershed; Vermont's own protected lands database, which the design used, lists 11,814 ha.",
+      "areaHa": 37297,
+      "listedHa": 11852,
+      "planAreaHa": 9097,
+      "planListedHa": 2555,
+      "rows": [
+        {
+          "who": "U.S. Forest Service (Green Mountain National Forest)",
+          "ha": 5637,
+          "planHa": 1216
+        },
+        {
+          "who": "State land",
+          "ha": 1568,
+          "planHa": 299
+        },
+        {
+          "who": "Town and other local government land",
+          "ha": 171,
+          "planHa": 55
+        },
+        {
+          "who": "Private conservation land",
+          "ha": 201,
+          "planHa": 40
+        },
+        {
+          "who": "Private land under a conservation easement",
+          "ha": 4277,
+          "planHa": 944
+        }
+      ],
+      "note": "Of the listed land, 2,616 ha is designated wilderness and 4,519 ha is recorded as managed for biodiversity (GAP status 1 or 2). About 72% of the corridor, 6,542 ha, is on land the inventory does not list: private land with no recorded protection, where each owner decides."
+    }
+  }
+}
